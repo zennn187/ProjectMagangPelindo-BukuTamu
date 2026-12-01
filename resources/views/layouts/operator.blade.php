@@ -1,14 +1,16 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) ?: 'id' }}">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
         <meta name="robots" content="noindex, nofollow">
+        <meta name="description" content="@yield('meta_description', 'Panel operasional Buku Tamu Digital PT Pelabuhan Indonesia (Persero) Regional 1 Dumai.')">
         <title>@yield('title', config('app.name', 'BukuTamu'))</title>
         @include('partials.pwa-head')
-        <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700&display=swap" rel="stylesheet" />
+        <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
+        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+        <noscript><link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700&display=swap" rel="stylesheet" /></noscript>
         <script>
             try {
                 const savedTheme = localStorage.getItem('bukutamu-theme');
@@ -46,16 +48,6 @@
             aria-label="Dashboard sedang dimuat"
         >
             @include('components.dashboard-skeleton')
-        </div>
-        <div
-            data-page-skeleton="kiosk"
-            hidden
-            aria-hidden="true"
-            class="page-loading-overlay"
-            role="status"
-            aria-label="Halaman kunjungan sedang dimuat"
-        >
-            @include('components.landing-skeleton')
         </div>
         <script>
             (() => {

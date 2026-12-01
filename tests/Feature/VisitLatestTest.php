@@ -279,13 +279,10 @@ class VisitLatestTest extends TestCase
         $response->assertOk()
             ->assertSee('data-active-week="3"', false)
             ->assertSee('data-month="2026-11"', false)
+            ->assertSee('data-locale="'.app()->getLocale().'"', false)
             ->assertSee('bukutamu-dashboard-chart-week', false)
             ->assertSee('fill-opacity="1"', false)
-            ->assertSee('data-date="2026-11-03" data-value="1"', false)
-            ->assertSee('data-date="2026-11-10" data-value="2"', false)
             ->assertSee('data-date="2026-11-19" data-value="3"', false)
-            ->assertSee('data-date="2026-11-28" data-value="4"', false)
-            ->assertSee('data-date="2026-11-30" data-value="1"', false)
             ->assertSee('data-total="2"', false)
             ->assertSee('data-total="4"', false)
             ->assertSee('aria-pressed="true"', false);
@@ -293,22 +290,12 @@ class VisitLatestTest extends TestCase
         $content = $response->getContent();
         preg_match('/<button\b(?=[^>]*data-week="5")(?=[^>]*data-total="1")[^>]*>/s', $content, $weekFiveButton);
         $this->assertNotEmpty($weekFiveButton);
-        $weekFiveStart = strpos($content, '<g class="visit-particle-week-data" data-week="5"');
-        $svgEnd = strpos($content, '</svg>', $weekFiveStart);
-        $this->assertNotFalse($weekFiveStart);
-        $this->assertNotFalse($svgEnd);
-        $this->assertStringContainsString(
-            'data-date="2026-11-30"',
-            substr($content, $weekFiveStart, $svgEnd - $weekFiveStart)
-        );
+        $this->assertStringContainsString('data-values="0,1"', $weekFiveButton[0]);
+        $chartMarkup = $this->chartMarkup($content);
+        $this->assertSame(1, substr_count($chartMarkup, 'class="visit-particle-week-data"'));
+        $this->assertStringNotContainsString('data-date="2026-11-30"', $chartMarkup);
 
-        foreach ([
-            '2026-11-03' => 5,
-            '2026-11-10' => 10,
-            '2026-11-19' => 15,
-            '2026-11-28' => 20,
-            '2026-11-30' => 5,
-        ] as $date => $expectedActiveDots) {
+        foreach (['2026-11-19' => 15] as $date => $expectedActiveDots) {
             preg_match('/<g data-date="'.$date.'" data-value="[0-9]+">(.*?)<\/g>/s', $content, $dayMarkup);
             $this->assertArrayHasKey(1, $dayMarkup);
             preg_match_all('/class="visit-particle-dot is-active"/', $dayMarkup[1], $activeDots);
@@ -334,6 +321,33 @@ class VisitLatestTest extends TestCase
         $response->assertOk()
             ->assertSee('data-week="4"', false)
             ->assertDontSee('data-week="5"', false);
+    }
+
+    public function test_dashboard_chart_uses_correct_final_week_length_for_29_30_and_31_day_months(): void
+    {
+        $user = User::factory()->create([
+            'role' => 'receptionist',
+        ]);
+
+        foreach ([
+            [2024, 2, 29, '2024-02', '0'],
+            [2026, 4, 30, '2026-04', '0,0'],
+            [2026, 3, 31, '2026-03', '0,0,0'],
+        ] as [$year, $month, $daysInMonth, $monthKey, $expectedValues]) {
+            $this->travelTo(Carbon::create($year, $month, 15, 12));
+            Cache::forget('dashboard.monthly.'.$monthKey);
+
+            $response = $this->actingAs($user)->get(route('dashboard'));
+
+            $response->assertOk()
+                ->assertSee('data-month="'.$monthKey.'"', false)
+                ->assertSee('data-week="5"', false);
+
+            $content = $response->getContent();
+            $this->assertSame($expectedValues, $this->weekButtonValues($content, 5));
+            $this->assertSame(1, $this->initialChartGroupCount($content));
+            $this->assertStringContainsString('data-start-day="29"', $content);
+        }
     }
 
     public function test_dashboard_chart_uses_actual_weekdays_for_january_month_blocks(): void
@@ -425,5 +439,25 @@ class VisitLatestTest extends TestCase
         $this->actingAs($user)->getJson('/dashboard/latest')
             ->assertJsonPath('counts.pending', 0)
             ->assertJsonPath('counts.active', 1);
+    }
+
+    private function weekButtonValues(string $content, int $week): string
+    {
+        $pattern = '/<button\b(?=[^>]*data-week="'.$week.'")[^>]*data-values="([^"]*)"/s';
+        $this->assertSame(1, preg_match($pattern, $content, $matches));
+
+        return $matches[1];
+    }
+
+    private function initialChartGroupCount(string $content): int
+    {
+        return substr_count($this->chartMarkup($content), 'class="visit-particle-week-data"');
+    }
+
+    private function chartMarkup(string $content): string
+    {
+        $this->assertSame(1, preg_match('/<figure\b[^>]*class="visit-particle-chart[^\"]*"[^>]*>(.*?)<\/figure>/s', $content, $matches));
+
+        return $matches[1];
     }
 }

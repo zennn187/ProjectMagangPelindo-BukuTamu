@@ -81,10 +81,8 @@
                             @foreach(range(1, 7) as $day)
                                 <div class="flex h-full flex-col items-center justify-end gap-2">
                                     <div class="h-3 w-5 animate-pulse rounded-full bg-bank-light"></div>
-                                    <div class="grid h-[138px] w-[58px] grid-cols-5 content-end justify-items-center gap-1 rounded-2xl border border-bank-light bg-bank-bg p-2">
-                                        @foreach(range(1, 60) as $dot)
-                                            <div class="h-1.5 w-1.5 animate-pulse rounded-full bg-bank-light"></div>
-                                        @endforeach
+                                    <div class="flex h-[138px] w-[58px] items-end justify-center rounded-2xl border border-bank-light bg-bank-bg p-2">
+                                        <div class="h-[82%] w-[72%] animate-pulse rounded-2xl bg-bank-light"></div>
                                     </div>
                                     <div class="h-3 w-7 animate-pulse rounded-full bg-bank-light"></div>
                                     <div class="h-2.5 w-4 animate-pulse rounded-full bg-bank-bg"></div>

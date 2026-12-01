@@ -1,0 +1,442 @@
+RESUME LAPORAN PROGRESS BUKU TAMU DIGITAL
+BAB I — PENDAHULUAN
+Inti BAB I: Menjelaskan alasan sistem Buku Tamu Digital dikembangkan, tujuan pengembangan, batasan pekerjaan, dan tujuan penyusunan laporan.
+1.1 Latar Belakang
+Poin penting:
+- Pencatatan tamu secara manual memiliki keterbatasan.
+- Data kunjungan sulit dicari dan dipantau jika masih dicatat secara manual.
+- Dibutuhkan sistem digital untuk membantu pencatatan, pemantauan, dan pelaporan kunjungan.
+- Sistem dikembangkan untuk mendukung operasional PT Pelabuhan Indonesia Regional 1 Dumai.
+Jika ditanya: Kenapa sistem ini dibutuhkan?
+
+Karena pencatatan manual kurang efisien untuk mengelola data kunjungan. Dengan sistem digital, data tamu dapat dicatat, dipantau, dan dikelola secara lebih terstruktur.
+1.2 Tujuan Pengembangan dan Optimalisasi
+Poin penting:
+- Mempermudah proses pencatatan dan pengelolaan kunjungan.
+- Mengoptimalkan performa aplikasi.
+- Mengurangi proses yang tidak diperlukan ketika halaman dimuat.
+- Menjaga keamanan data dan kestabilan fungsi sistem.
+Jika ditanya: Apa perbedaan pengembangan dan optimalisasi?
+
+Pengembangan berfokus pada penambahan atau perbaikan fungsi sistem, sedangkan optimalisasi berfokus pada peningkatan efisiensi, performa, dan kualitas sistem yang sudah ada.
+1.3 Ruang Lingkup Pekerjaan
+Poin penting:
+- Audit source code dan konfigurasi.
+- Pemeriksaan route, controller, validasi, dan hak akses.
+- Perbaikan fitur dan alur sistem.
+- Optimasi tampilan, JavaScript, gambar, dan cache.
+- Validasi teknis menggunakan build dan pengujian otomatis.
+Jika ditanya: Apa saja yang dikerjakan selama pengembangan?
+
+Saya melakukan pemeriksaan struktur aplikasi, memperbaiki beberapa bagian yang bermasalah, mengoptimalkan performa antarmuka, serta melakukan validasi teknis terhadap perubahan yang dilakukan.
+1.4 Tujuan Laporan Progress
+Poin penting:
+- Mendokumentasikan perkembangan pekerjaan.
+- Menjelaskan perubahan yang sudah dilakukan.
+- Menyampaikan hasil optimasi.
+- Menjelaskan bagian yang masih perlu diuji.
+Jika ditanya: Kenapa laporan ini dibuat?
+
+Untuk memberikan gambaran perkembangan proyek kepada dosen pembimbing dan mentor lapangan, termasuk pekerjaan yang sudah selesai dan pekerjaan yang masih perlu dilanjutkan.
+
+BAB II — GAMBARAN UMUM SISTEM
+Inti BAB II: Menjelaskan bagaimana sistem Buku Tamu Digital bekerja, mulai dari pengunjung mendaftar hingga data kunjungan dikelola oleh operator dan administrator.
+2.1 Deskripsi dan Fungsi Sistem
+Poin penting:
+- Buku Tamu Digital merupakan aplikasi berbasis web.
+- Digunakan untuk pendaftaran, pencatatan, pemantauan, dan pelaporan kunjungan.
+- Memiliki beberapa bagian utama: Kiosk, Gate, dashboard operator, dan administrator.
+Jika ditanya: Apa fungsi utama sistem ini?
+
+Untuk mengelola seluruh proses kunjungan tamu secara digital, mulai dari pendaftaran sampai pencatatan aktivitas masuk dan keluar.
+2.2 Alur Registrasi Kiosk
+Poin penting:
+- Kiosk merupakan halaman pendaftaran mandiri bagi pengunjung.
+- Pengunjung mengisi data kunjungan.
+- Data yang dikirim akan tersimpan dengan status pending.
+- Data dapat diproses lebih lanjut melalui alur Gate.
+Jika ditanya: Apa maksud status pending?
+
+Pending berarti pendaftaran sudah masuk ke sistem, tetapi masih menunggu proses atau tindak lanjut sesuai alur operasional.
+2.3 Alur Registrasi Gate
+Poin penting:
+- Gate merupakan jalur pendaftaran melalui formulir Gate.
+- Data pengunjung divalidasi sebelum disimpan.
+- Registrasi Gate langsung menggunakan status active.
+Jika ditanya: Apa perbedaan Kiosk dan Gate?
+
+Kiosk digunakan untuk pendaftaran mandiri dan menghasilkan status pending. Sementara itu, Gate merupakan jalur pendaftaran melalui formulir Gate yang langsung mencatat kunjungan dengan status active.
+2.4 QR Code, Check-in, dan Check-out
+Poin penting:
+- QR Code digunakan sebagai identitas kunjungan.
+- Digunakan untuk membantu proses masuk dan keluar.
+- Token masuk dan token checkout diproses secara terpisah.
+- Aktivitas kunjungan dicatat berdasarkan proses tersebut.
+Jika ditanya: Kenapa menggunakan QR Code?
+
+Agar proses identifikasi kunjungan lebih praktis dan pencatatan aktivitas masuk maupun keluar dapat dilakukan berdasarkan identitas kunjungan.
+2.5 Dashboard Operator dan Pengelolaan Kunjungan
+Poin penting:
+- Menampilkan ringkasan data kunjungan.
+- Menampilkan grafik dan data terbaru.
+- Menyediakan antrean, foto, dan detail kunjungan.
+- Membantu operator memantau aktivitas pengunjung.
+Jika ditanya: Apa manfaat dashboard?
+
+Dashboard menjadi pusat pemantauan operator sehingga informasi kunjungan dapat dilihat dan dikelola melalui satu halaman.
+2.6 Modul Gate dan Aktivitas
+Poin penting:
+- Menyediakan fitur scanner QR Code.
+- Mencatat aktivitas pengunjung.
+- Menyediakan laporan dan dashboard Gate.
+- Mengelola akses foto dan tindakan operator.
+Jika ditanya: Apa fungsi modul Gate?
+
+Untuk mendukung aktivitas operasional petugas Gate, terutama dalam pemindaian QR Code dan pencatatan aktivitas pengunjung.
+2.7 Administrator, Laporan, dan Pengelolaan Data
+Poin penting:
+- Administrator mengelola pengguna dan pegawai.
+- Mengelola daftar hitam.
+- Mengakses laporan dan data pendukung.
+- Memiliki hak pengelolaan yang lebih luas dibandingkan pengguna biasa.
+Jika ditanya: Apa perbedaan operator dan administrator?
+
+Operator berfokus pada pengelolaan aktivitas kunjungan sehari-hari, sedangkan administrator memiliki kewenangan tambahan untuk mengelola pengguna, pegawai, laporan, dan data pendukung sistem.
+2.8 Autentikasi dan Hak Akses
+Poin penting:
+- Autentikasi digunakan untuk memastikan identitas pengguna.
+- Hak akses membatasi fitur berdasarkan peran.
+- Kiosk dan formulir Gate dapat diakses publik.
+- Dashboard dan scanner membutuhkan autentikasi.
+Jika ditanya: Kenapa hak akses dibedakan?
+
+Untuk menjaga keamanan sistem agar setiap pengguna hanya dapat mengakses fitur sesuai tanggung jawab dan kewenangannya.
+
+BAB III — TEKNOLOGI YANG DIGUNAKAN
+Inti BAB III: Menjelaskan teknologi yang digunakan untuk membangun dan menjalankan aplikasi Buku Tamu Digital beserta fungsinya.
+Teknologi	Fungsi yang perlu dipahami
+PHP 8.2	Bahasa pemrograman backend.
+Laravel 12	Framework utama untuk mengelola proses backend aplikasi.
+MySQL / Aiven	Penyimpanan data sistem.
+Blade	Menampilkan halaman web dari Laravel.
+Tailwind CSS	Mengatur desain dan tampilan antarmuka.
+Alpine.js	Menangani interaksi antarmuka sederhana.
+JavaScript	Mengatur interaksi dinamis, polling, kamera, dan request.
+Vite	Mengelola proses build aset CSS dan JavaScript.
+Laravel Excel	Membantu ekspor laporan ke Excel.
+Simple QrCode	Membuat QR Code dari sisi server.
+html5-qrcode	Membaca QR Code menggunakan kamera browser.
+Anime.js	Mendukung animasi pada halaman badge.
+Lenis	Mendukung smooth scrolling pada halaman tertentu.
+
+Pertanyaan yang mungkin muncul
+1. Kenapa menggunakan Laravel 12?
+
+Karena Laravel menyediakan struktur backend yang terorganisasi, seperti routing, middleware, validasi, controller, dan pengelolaan database.
+
+2. Apa perbedaan Simple QrCode dan html5-qrcode?
+
+Simple QrCode digunakan untuk menghasilkan QR Code, sedangkan html5-qrcode digunakan untuk membaca atau memindai QR Code melalui kamera browser.
+
+3. Apa fungsi MySQL dan Aiven?
+
+MySQL merupakan sistem manajemen basis data, sedangkan Aiven merupakan layanan yang menyediakan infrastruktur database yang ditargetkan untuk lingkungan produksi.
+
+4. Apa fungsi Vite?
+
+Vite membantu mengelola dan membangun aset frontend seperti CSS dan JavaScript agar siap digunakan dalam aplikasi.
+
+5. Apa perbedaan Blade dan Tailwind CSS?
+
+Blade digunakan untuk menyusun dan menampilkan halaman dari Laravel, sedangkan Tailwind CSS digunakan untuk mengatur desain dan tampilan halaman.
+
+BAB IV — TAHAPAN DAN PROGRES PENGEMBANGAN
+Inti BAB IV: Menjelaskan tahapan pekerjaan yang sudah dilakukan dari proses audit sampai optimasi dan penyusunan panduan pengujian.
+
+Bagian ini termasuk salah satu bab terpenting karena dosen atau mentor kemungkinan akan menanyakan apa saja pekerjaan yang benar-benar kamu lakukan.
+4.1 PHASE 1–4 — Audit, Perbaikan, Kualitas, dan Validasi
+Poin penting:
+- Memeriksa struktur aplikasi dan alur sistem.
+- Memetakan route, controller, model, dan konfigurasi.
+- Memperbaiki bagian yang bermasalah.
+- Meningkatkan aksesibilitas dan metadata.
+- Melakukan validasi teknis.
+Jika ditanya: Apa yang dimaksud audit sistem?
+
+Audit sistem adalah proses memeriksa struktur dan implementasi aplikasi untuk mengetahui kondisi sistem, menemukan potensi masalah, serta menentukan bagian yang perlu diperbaiki.
+4.2 PHASE 5A — Optimasi Awal Performa
+Poin penting:
+- Mengoptimalkan rendering grafik dashboard.
+- Memperbaiki pemuatan thumbnail foto.
+- Menghapus import JavaScript yang tidak digunakan.
+- Ukuran bundle turun dari 114,73 KB menjadi 62,92 KB.
+Turun sekitar 45%
+Jika ditanya: Apa itu JavaScript bundle?
+
+Bundle adalah hasil penggabungan atau proses build file JavaScript yang digunakan aplikasi. Ukurannya berpengaruh terhadap jumlah data yang perlu dimuat browser.
+
+Jika ditanya: Bagaimana cara mengoptimalkannya?
+
+Dengan menghapus import yang tidak digunakan dan mempertahankan pemuatan fitur sesuai kebutuhan halaman.
+4.3 PHASE 5A.1 — Perbaikan Test Ekspor
+Poin penting:
+- Memperbaiki import facade Laravel Excel.
+- Menyesuaikan namespace package.
+- Memperbaiki pengujian fitur ekspor.
+- Mencatat validasi PHPUnit pada checkpoint terkait.
+Jika ditanya: Apa masalah yang diperbaiki?
+
+Terdapat ketidaksesuaian import facade Excel pada pengujian. Perbaikannya dilakukan dengan menggunakan namespace package yang benar agar pengujian ekspor dapat berjalan sesuai struktur package.
+4.4 PHASE 5B.1 — Optimasi Splash Screen
+Poin penting:
+- Splash screen sebelumnya bergantung pada window.load.
+- Diubah agar menggunakan kesiapan DOM.
+- Tidak perlu menunggu seluruh resource selesai dimuat.
+- Durasi minimum visual tetap dipertahankan.
+Jika ditanya: Apa itu splash screen?
+
+Splash screen merupakan tampilan awal atau layar pembuka yang muncul ketika halaman sedang disiapkan.
+
+Apa manfaat optimasinya?
+
+Agar tampilan awal tidak terlalu lama menunggu resource yang sebenarnya tidak diperlukan untuk menampilkan halaman.
+4.5 PHASE 5B.2 — Optimasi Skeleton Loading
+Poin penting:
+- Skeleton merupakan tampilan placeholder ketika konten sedang dimuat.
+- Sebelumnya terdapat 420 placeholder titik pada skeleton chart.
+- Diubah menjadi tujuh blok.
+- Mengurangi 413 node placeholder.
+Berkurang sekitar 98,33%
+Jika ditanya: Apa itu skeleton loading?
+
+Skeleton loading adalah tampilan sementara yang menyerupai bentuk konten asli ketika data masih dalam proses pemuatan.
+
+Apa manfaatnya?
+
+Mengurangi elemen placeholder yang tidak diperlukan sehingga struktur awal komponen menjadi lebih sederhana.
+4.6 PHASE 5B.3 — Evaluasi CSS dan Font
+Poin penting:
+- Mengevaluasi pemuatan font dan stylesheet.
+- Menyesuaikan preconnect font.
+- Menggunakan atribut crossorigin yang sesuai.
+- Mempertahankan stylesheet yang masih digunakan.
+Jika ditanya: Apa itu preconnect?
+
+Preconnect merupakan teknik browser untuk mempersiapkan koneksi ke server tujuan lebih awal sebelum resource dari server tersebut diminta.
+4.7 PHASE 5B.4 — Optimasi JavaScript
+Poin penting:
+- Mempertahankan helper global yang digunakan halaman lain.
+- Menggunakan event delegation untuk interaksi tabel.
+- Mengatur polling setiap delapan detik.
+- Mencegah request berjalan bertumpuk.
+- Menambahkan pengaturan timeout dan visibility check.
+Jika ditanya: Apa itu polling?
+
+Polling adalah proses meminta atau memeriksa data secara berkala ke server untuk mengetahui apakah terdapat pembaruan.
+
+Jika ditanya: Kenapa menggunakan delapan detik?
+
+Karena interval tersebut merupakan pengaturan polling yang diterapkan pada sistem agar pembaruan data tetap berjalan berkala tanpa mengirim permintaan terlalu sering.
+
+Jika ditanya: Apa itu event delegation?
+
+Event delegation adalah teknik menangani interaksi melalui elemen induk sehingga elemen anak yang diperbarui secara dinamis tetap dapat menggunakan fungsi interaksi tanpa memasang listener satu per satu.
+4.8 PHASE 5B.5 — Cache Aset Statis
+Poin penting:
+- Menambahkan aturan cache untuk aset hasil build.
+- Menggunakan Cache-Control.
+- Masa cache satu tahun.
+- Menggunakan immutable.
+- Berlaku untuk aset di /build/assets/.
+- Verifikasi CDN produksi masih diperlukan.
+Jika ditanya: Apa itu cache?
+
+Cache merupakan penyimpanan sementara di browser atau perantara jaringan agar resource yang pernah dimuat dapat digunakan kembali tanpa selalu mengunduh ulang dari server.
+
+Apa manfaat cache satu tahun?
+
+Browser dapat menggunakan kembali aset yang sama selama URL aset tidak berubah. Karena aset build memiliki fingerprint, versi baru akan menggunakan URL berbeda ketika kontennya berubah.
+4.9 FINAL PHASE 1 — Pengujian Dashboard
+Poin penting:
+- Pengujian regresi browser dashboard dilaporkan selesai.
+- Memastikan perubahan tidak mengganggu fungsi dashboard.
+- Belum tersedia bukti rinci repository untuk verifikasi independen.
+Jika ditanya: Apa itu pengujian regresi?
+
+Pengujian regresi adalah pengujian ulang untuk memastikan perubahan yang dilakukan tidak merusak fungsi yang sebelumnya sudah berjalan.
+4.10 FINAL PHASE 2 — Audit Kiosk dan Gate
+Poin penting:
+- Memeriksa implementasi Kiosk dan Gate.
+- Mengevaluasi alur kamera, foto, QR Code, check-in, dan checkout.
+- Memeriksa potensi risiko pada Console dan Network.
+- Masih berupa audit source code, bukan pengujian browser langsung.
+Jika ditanya: Apakah Kiosk dan Gate sudah diuji langsung?
+
+Pada tahap ini yang dilakukan adalah audit kode sumber dan evaluasi implementasi. Pengujian langsung melalui browser masih menjadi pekerjaan lanjutan.
+4.11 FINAL PHASE 2.1 — Panduan Pengujian Manual
+Poin penting:
+- Menyusun panduan pengujian untuk Edge dan Chrome.
+- Menggunakan database lokal dan data sintetis.
+- Menyiapkan skenario pengujian Kiosk, Gate, kamera, QR, dan status.
+- Panduan sudah disusun, tetapi bukan bukti seluruh pengujian sudah dijalankan.
+Jika ditanya: Apa manfaat panduan pengujian manual?
+
+Sebagai acuan agar pengujian berikutnya dilakukan secara terstruktur dan setiap fungsi dapat diperiksa berdasarkan skenario yang sudah disiapkan.
+
+BAB V — HASIL OPTIMASI SISTEM
+Inti BAB V: Menjelaskan hasil dari pekerjaan optimasi pada BAB IV dan manfaat teknis yang dihasilkan.
+
+Perbedaan BAB IV dan BAB V:
+- BAB IV menjelaskan proses dan tahapan pekerjaan.
+- BAB V menjelaskan hasil atau perubahan yang diperoleh dari pekerjaan tersebut.
+5.1 Optimalisasi JavaScript Bundle dan Struktur Aplikasi
+Poin penting:
+- Menghapus import JavaScript yang tidak digunakan.
+- Mempertahankan helper yang masih diperlukan.
+- Ukuran bundle turun dari 114,73 KB menjadi 62,92 KB.
+Jika ditanya: Apa hasil paling nyata dari optimasi ini?
+
+Ukuran bundle JavaScript berkurang sekitar 45 persen berdasarkan perbandingan hasil build lokal.
+5.2 Optimalisasi Rendering Grafik dan Dashboard
+Poin penting:
+- Grafik hanya merender minggu aktif pada HTML awal.
+- Minggu yang dipilih menggantikan grafik sebelumnya.
+- Mempertahankan data, rumus, label, dan navigasi grafik.
+Jika ditanya: Kenapa grafik dioptimalkan?
+
+Untuk mengurangi elemen grafik yang tidak diperlukan pada tampilan awal sehingga proses rendering lebih sederhana.
+5.3 Optimalisasi Pemuatan Gambar dan Komponen Antarmuka
+Poin penting:
+- Menggunakan lazy loading untuk thumbnail.
+- Menggunakan asynchronous decoding.
+- Splash screen tidak menunggu seluruh resource.
+- Skeleton chart dikurangi dari 420 menjadi tujuh blok.
+Jika ditanya: Apa itu lazy loading?
+
+Lazy loading adalah teknik menunda pemuatan gambar atau resource sampai benar-benar dibutuhkan, misalnya ketika gambar mulai mendekati area yang terlihat di layar.
+5.4 Optimalisasi Aktivitas JavaScript dan Polling
+Poin penting:
+- Event delegation digunakan pada interaksi tabel.
+- Polling berjalan setiap delapan detik.
+- Ada pencegahan request bertumpuk.
+- Ada timeout dan visibility check.
+Jika ditanya: Apa manfaatnya?
+
+Mengurangi pemasangan event listener berulang dan menjaga permintaan pembaruan data agar tidak berjalan secara bersamaan secara berlebihan.
+5.5 Optimalisasi Cache dan Pengelolaan Aset Statis
+Poin penting:
+- Aset build menggunakan cache jangka panjang.
+- Cache diterapkan pada aset yang memiliki fingerprint.
+- Tidak diterapkan secara sembarangan pada halaman dinamis.
+- Header CDN produksi masih perlu diverifikasi.
+Jika ditanya: Kenapa tidak semua halaman diberi cache satu tahun?
+
+Karena halaman dinamis dapat berisi data yang berubah atau informasi privat. Cache jangka panjang lebih tepat diterapkan pada aset statis yang memiliki versi atau fingerprint.
+5.6 Ringkasan Hasil Optimasi
+Poin penting:
+- Bundle JavaScript berkurang sekitar 45%.
+- Skeleton chart berkurang sekitar 98,33%.
+- Rendering grafik lebih terarah.
+- Pemuatan gambar lebih efisien.
+- Aktivitas polling lebih terkendali.
+- Cache aset statis dikonfigurasi.
+Jika ditanya: Apa hasil terbesar dari seluruh optimasi?
+
+Hasil yang paling terukur adalah penurunan ukuran bundle JavaScript dari 114,73 KB menjadi 62,92 KB dan pengurangan placeholder skeleton chart dari 420 menjadi tujuh blok. Namun, peningkatan performa saat aplikasi berjalan di lingkungan produksi belum diukur secara langsung.
+
+BAB VI — RENCANA PENGEMBANGAN SELANJUTNYA
+Inti BAB VI: Menjelaskan pekerjaan yang masih perlu dilakukan agar sistem lebih siap digunakan secara menyeluruh.
+No.	Rencana	Maksudnya
+1	Pengujian dashboard	Memastikan grafik, data, foto, dan tampilan tetap berjalan baik.
+2	Pengujian Kiosk dan Gate	Memastikan proses pendaftaran berfungsi.
+3	Pengujian kamera	Memastikan izin, preview, foto, retake, dan penghentian kamera berjalan.
+4	Pengujian QR Code	Memastikan proses masuk dan keluar tercatat dengan benar.
+5	Validasi kode dan build	Memeriksa kembali source code terbaru.
+6	Pemeriksaan cache dan keamanan	Memastikan konfigurasi produksi sesuai setelah deployment.
+7	Perbaikan kendala	Menyelesaikan masalah yang ditemukan saat pengujian.
+8	Pembaruan dokumentasi	Memperbarui catatan sesuai hasil pekerjaan terbaru.
+
+Jika ditanya: Apa prioritas pengembangan selanjutnya?
+
+Prioritasnya adalah menyelesaikan pengujian manual pada Kiosk dan Gate, terutama fungsi kamera, QR Code, serta pencatatan aktivitas masuk dan keluar. Setelah itu, dilakukan validasi kembali terhadap sistem secara keseluruhan.
+BAB VII — PENUTUP
+Inti BAB VII: Menyimpulkan pekerjaan yang telah dilakukan dan menjelaskan bahwa masih ada pengujian lanjutan yang perlu diselesaikan.
+
+Poin penting:
+- Sistem telah melalui proses audit dan perbaikan.
+- Beberapa fitur dan alur telah disempurnakan.
+- Optimasi dilakukan pada JavaScript, grafik, splash screen, skeleton, CSS/font, polling, dan cache.
+- Hasil optimasi telah memiliki perubahan terukur pada artefak lokal.
+- Pengujian lanjutan masih diperlukan.
+Jika ditanya: Apa kesimpulan dari seluruh pekerjaan?
+
+Pengembangan Buku Tamu Digital telah menghasilkan sejumlah perbaikan dan optimasi pada struktur serta antarmuka sistem. Namun, masih diperlukan pengujian lanjutan untuk memastikan seluruh fungsi berjalan dengan baik, terutama pada Kiosk, Gate, kamera, QR Code, dan lingkungan produksi.
+
+Pertanyaan umum yang kemungkinan ditanyakan dosen atau mentor
+Bagian ini penting untuk kamu pahami karena pertanyaan bisa saja tidak mengikuti urutan bab.
+1. Apa pekerjaan utama yang kamu lakukan selama project ini?
+Saya melakukan audit terhadap sistem Buku Tamu Digital, memperbaiki beberapa bagian implementasi, mengoptimalkan performa aplikasi, meningkatkan kualitas antarmuka, serta melakukan validasi teknis terhadap perubahan yang dikerjakan.
+2. Apa perbedaan pekerjaan sebelumnya dengan pekerjaan yang sekarang?
+Pekerjaan sebelumnya lebih berfokus pada pengembangan fungsi utama sistem. Pada progress kali ini, fokusnya lebih banyak pada evaluasi, perbaikan, optimasi performa, dan pemeriksaan kualitas sistem yang sudah berjalan.
+3. Apa perubahan paling signifikan yang kamu lakukan?
+Salah satu perubahan paling signifikan adalah optimasi JavaScript bundle yang berhasil mengurangi ukuran hasil build dari 114,73 KB menjadi 62,92 KB, atau sekitar 45 persen.
+4. Apakah sistem sudah selesai sepenuhnya?
+Belum sepenuhnya. Beberapa perbaikan dan optimasi sudah dilakukan, tetapi pengujian langsung terhadap seluruh alur Kiosk, Gate, kamera, QR Code, dan lingkungan produksi masih perlu diselesaikan.
+5. Bagaimana kamu memastikan perubahan tidak merusak fitur sebelumnya?
+Dengan melakukan pemeriksaan kode, validasi build, pemeriksaan sintaks, dan pengujian otomatis pada checkpoint yang terdokumentasi. Untuk dashboard, pengujian regresi browser juga dilaporkan telah selesai.
+6. Apa kendala yang masih dihadapi?
+Bagian yang masih membutuhkan perhatian adalah pengujian langsung pada perangkat dan browser, terutama akses kamera, proses pemindaian QR Code, serta verifikasi konfigurasi ketika aplikasi berjalan di lingkungan produksi.
+7. Apa manfaat sistem ini bagi perusahaan?
+Sistem membantu proses pencatatan dan pemantauan kunjungan menjadi lebih terstruktur. Operator dapat mengelola aktivitas kunjungan, sedangkan administrator dapat mengakses laporan dan pengelolaan data sesuai hak aksesnya.
+8. Apakah optimasi yang dilakukan sudah terbukti meningkatkan kecepatan aplikasi?
+Ukuran bundle dan jumlah elemen skeleton memang sudah mengalami penurunan berdasarkan artefak lokal. Namun, peningkatan waktu muat atau kecepatan aplikasi di lingkungan produksi belum diukur secara langsung.
+
+Ringkasan super singkat untuk dihafalkan
+Kalau kamu hanya punya sedikit waktu sebelum presentasi, pahami tujuh inti ini:
+1
+
+BAB I — Pendahuluan
+
+Menjelaskan alasan, tujuan, dan ruang lingkup pengembangan sistem.
+
+
+2
+
+BAB II — Gambaran Sistem
+
+Menjelaskan alur Kiosk, Gate, QR Code, dashboard, dan administrator.
+
+
+3
+
+BAB III — Teknologi
+
+Menjelaskan teknologi yang digunakan, seperti Laravel, PHP, MySQL, Blade, dan JavaScript.
+
+
+4
+
+BAB IV — Progres
+
+Menjelaskan tahapan audit, perbaikan, optimasi, dan validasi sistem.
+
+
+5
+
+BAB V — Hasil Optimasi
+
+Menjelaskan hasil optimasi, terutama bundle turun 45% dan skeleton berkurang 98,33%.
+
+
+6
+
+BAB VI — Rencana Lanjutan
+
+Menjelaskan pengujian Kiosk, Gate, kamera, QR Code, dan validasi produksi.
+
+
+7
+
+BAB VII — Penutup
+
+Menyimpulkan hasil pekerjaan dan kebutuhan pengembangan berikutnya.

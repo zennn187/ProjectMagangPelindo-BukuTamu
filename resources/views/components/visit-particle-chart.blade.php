@@ -82,6 +82,7 @@
     class="visit-particle-chart overflow-hidden rounded-2xl border border-bank-light bg-white p-4 text-bank-navy shadow-sm sm:p-5"
     data-active-week="{{ $activeWeek }}"
     data-month="{{ $monthDate->format('Y-m') }}"
+    data-locale="{{ app()->getLocale() }}"
     aria-label="{{ $ariaLabel }}"
 >
     <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
@@ -116,6 +117,8 @@
                     data-week="{{ $week }}"
                     data-total="{{ (int) $weekItems->sum('total') }}"
                     data-range="{{ $rangeLabel }}"
+                    data-start-day="{{ $rangeStart }}"
+                    data-values="{{ $weekItems->pluck('total')->implode(',') }}"
                     aria-pressed="{{ $week === $activeWeek ? 'true' : 'false' }}"
                     aria-label="Minggu W{{ $week }}, tanggal {{ $rangeLabel }}"
                 >W{{ $week }}</button>
@@ -133,12 +136,12 @@
             aria-label="{{ $ariaLabel }} untuk minggu W{{ $activeWeek }}"
             xmlns="http://www.w3.org/2000/svg"
         >
-            @foreach($weeks as $week => $weekItems)
-                @php
-                    $weekCount = max(1, $weekItems->count());
-                    $step = ($chartWidth - ($left * 2)) / $weekCount;
-                @endphp
-                <g class="visit-particle-week-data" data-week="{{ $week }}" @if($week !== $activeWeek) style="display:none" @endif>
+            @php
+                $weekItems = $weeks[$activeWeek];
+                $visibleDayCount = max(1, $weekItems->count());
+                $step = ($chartWidth - ($left * 2)) / $visibleDayCount;
+            @endphp
+                <g class="visit-particle-week-data" data-week="{{ $activeWeek }}">
                     @foreach($weekItems as $index => $item)
                         @php
                             $value = max(0, (int) ($item['total'] ?? 0));
@@ -190,7 +193,6 @@
                         </g>
                     @endforeach
                 </g>
-            @endforeach
         </svg>
     </div>
 </figure>
@@ -200,12 +202,92 @@
         document.querySelectorAll('.visit-particle-chart:not([data-switch-ready])').forEach((chart) => {
             chart.dataset.switchReady = 'true';
             const buttons = chart.querySelectorAll('.visit-particle-week');
-            const groups = chart.querySelectorAll('.visit-particle-week-data');
             const total = chart.querySelector('.visit-particle-total');
             const range = chart.querySelector('.visit-particle-range');
             const weekLabel = chart.querySelector('.visit-particle-week-label');
             const svg = chart.querySelector('svg');
+            const chartLocale = chart.dataset.locale || document.documentElement.lang || 'en';
             const storageKey = `bukutamu-dashboard-chart-week:${chart.dataset.month}`;
+
+            const renderWeek = (button) => {
+                const week = Number(button.dataset.week);
+                const values = button.dataset.values.split(',').map((value) => Number(value) || 0);
+                const firstDay = Number(button.dataset.startDay);
+                const width = 760;
+                const left = 44;
+                const rows = 12;
+                const columns = 5;
+                const dotGap = 8;
+                const baseline = 170;
+                const tubeTop = 34;
+                const step = (width - (left * 2)) / Math.max(1, values.length);
+                const group = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                group.setAttribute('class', 'visit-particle-week-data');
+                group.setAttribute('data-week', String(week));
+
+                values.forEach((value, index) => {
+                    const day = firstDay + index;
+                    const date = new Date(`${chart.dataset.month}-${String(day).padStart(2, '0')}T12:00:00`);
+                    const center = left + (index * step) + (step / 2);
+                    const tubeWidth = Math.min(58, step * 0.62);
+                    const tube = document.createElementNS(group.namespaceURI, 'g');
+                    tube.setAttribute('data-date', `${chart.dataset.month}-${String(day).padStart(2, '0')}`);
+                    tube.setAttribute('data-value', String(value));
+
+                    const title = document.createElementNS(group.namespaceURI, 'title');
+                    title.textContent = `${new Intl.DateTimeFormat(chartLocale, { day: 'numeric', month: 'short' }).format(date)}, ${new Intl.DateTimeFormat(chartLocale, { weekday: 'short' }).format(date)}: ${value} kunjungan`;
+                    tube.appendChild(title);
+
+                    const rect = document.createElementNS(group.namespaceURI, 'rect');
+                    rect.setAttribute('x', String(center - (tubeWidth / 2)));
+                    rect.setAttribute('y', String(tubeTop));
+                    rect.setAttribute('width', String(tubeWidth));
+                    rect.setAttribute('height', String(baseline - tubeTop + 8));
+                    rect.setAttribute('rx', '16');
+                    rect.setAttribute('fill', 'var(--chart-tube)');
+                    rect.setAttribute('fill-opacity', '0.025');
+                    rect.setAttribute('stroke', 'var(--chart-tube-border)');
+                    rect.setAttribute('stroke-opacity', '0.9');
+                    tube.appendChild(rect);
+
+                    const fillCount = Math.min(value * columns, rows * columns);
+                    for (let dotIndex = 0; dotIndex < rows * columns; dotIndex += 1) {
+                        const row = Math.floor(dotIndex / columns);
+                        const column = dotIndex % columns;
+                        const active = dotIndex < fillCount;
+                        const dot = document.createElementNS(group.namespaceURI, 'circle');
+                        dot.setAttribute('class', `visit-particle-dot${active ? ' is-active' : ''}`);
+                        dot.setAttribute('style', `--particle-delay: ${Math.min(540, dotIndex * 9)}ms`);
+                        dot.setAttribute('cx', String(center - (((columns - 1) * dotGap) / 2) + (column * dotGap)));
+                        dot.setAttribute('cy', String(baseline - (row * dotGap)));
+                        dot.setAttribute('r', '2.3');
+                        dot.setAttribute('fill', active ? 'var(--chart-dot-active)' : 'var(--chart-dot-idle)');
+                        dot.setAttribute('fill-opacity', active ? '1' : '0.82');
+                        tube.appendChild(dot);
+                    }
+
+                    const addText = (text, y, size, opacity = null) => {
+                        const node = document.createElementNS(group.namespaceURI, 'text');
+                        node.setAttribute('x', String(center));
+                        node.setAttribute('y', String(y));
+                        node.setAttribute('text-anchor', 'middle');
+                        node.setAttribute('fill', 'currentColor');
+                        node.setAttribute('font-size', String(size));
+                        if (opacity !== null) node.setAttribute('fill-opacity', String(opacity));
+                        node.textContent = text;
+                        tube.appendChild(node);
+                    };
+
+                    addText(String(value), 25, 12);
+                    addText(new Intl.DateTimeFormat(chartLocale, { weekday: 'short' }).format(date), 202, 12);
+                    addText(String(day), 218, 10, 0.7);
+                    group.appendChild(tube);
+                });
+
+                const current = svg.querySelector('.visit-particle-week-data');
+                if (current) current.replaceWith(group);
+                else svg.appendChild(group);
+            };
 
             buttons.forEach((button) => {
                 button.addEventListener('click', () => {
@@ -217,17 +299,7 @@
                         option.classList.toggle('is-selected', selected);
                     });
 
-                    groups.forEach((group) => {
-                        const selected = group.dataset.week === selectedWeek;
-                        group.style.display = selected ? '' : 'none';
-
-                        if (selected) {
-                            const dots = group.querySelectorAll('.visit-particle-dot.is-active');
-                            dots.forEach((dot) => dot.classList.remove('is-active'));
-                            void group.getBoundingClientRect();
-                            dots.forEach((dot) => dot.classList.add('is-active'));
-                        }
-                    });
+                    if (svg.querySelector('.visit-particle-week-data')?.dataset.week !== selectedWeek) renderWeek(button);
 
                     total.textContent = Number(button.dataset.total).toLocaleString('id-ID');
                     range.textContent = button.dataset.range;

@@ -137,6 +137,10 @@
             animation-duration: 0.001s !important;
             animation-iteration-count: 1 !important;
         }
+
+        .bukutamu-splash.done {
+            transition-duration: 0.001s;
+        }
     }
 </style>
 
@@ -160,21 +164,36 @@
 
         var finished = false;
         var startedAt = performance.now();
-        var minVisibleMs = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 250 : 1200;
-        var maxWait = window.setTimeout(finish, 8000);
+        var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var minVisibleMs = reducedMotion ? 250 : 1200;
+        var maxWait = window.setTimeout(finish, 1800);
+        var cleanupTimeout;
+        var cleaned = false;
+
+        function cleanup() {
+            if (cleaned) return;
+            cleaned = true;
+            window.clearTimeout(maxWait);
+            window.clearTimeout(cleanupTimeout);
+            root.removeEventListener('transitionend', onFadeOut);
+            document.body.style.overflow = prevOverflow;
+            root.remove();
+        }
+
+        function onFadeOut(event) {
+            if (event.target === root && event.propertyName === 'opacity') {
+                cleanup();
+            }
+        }
 
         function finish() {
             if (finished) return;
             finished = true;
             window.clearTimeout(maxWait);
             root.classList.add('complete');
-            window.setTimeout(function () {
-                root.classList.add('done');
-                window.setTimeout(function () {
-                    document.body.style.overflow = prevOverflow;
-                    root.remove();
-                }, 550);
-            }, 180);
+            root.addEventListener('transitionend', onFadeOut);
+            root.classList.add('done');
+            cleanupTimeout = window.setTimeout(cleanup, reducedMotion ? 100 : 600);
         }
 
         function finishWhenReady() {
@@ -182,10 +201,10 @@
             window.setTimeout(finish, remaining);
         }
 
-        if (document.readyState === 'complete') {
-            finishWhenReady();
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', finishWhenReady, { once: true });
         } else {
-            window.addEventListener('load', finishWhenReady, { once: true });
+            finishWhenReady();
         }
     })();
 </script>

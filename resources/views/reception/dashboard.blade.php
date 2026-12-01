@@ -1,5 +1,6 @@
 @extends('layouts.operator')
 
+@section('title', 'Dashboard — Buku Tamu Digital')
 @section('page_title', 'Dashboard')
 
 @push('header_actions')
@@ -208,14 +209,14 @@
             <table class="min-w-full divide-y divide-bank-light text-sm">
                 <thead class="bg-bank-bg text-left text-xs uppercase text-bank-gray">
                     <tr>
-                        <th class="px-4 py-3 w-12">No</th>
-                        <th class="px-4 sm:px-5 py-3">Tamu</th>
-                        <th class="px-4 py-3">Foto</th>
-                        <th class="px-4 py-3">Jenis</th>
-                        <th class="px-4 py-3 hidden sm:table-cell">Jam</th>
-                        <th class="px-4 py-3">Status</th>
-                        <th class="px-4 py-3 hidden md:table-cell">Keperluan / Catatan</th>
-                        <th class="px-4 py-3 text-center">Aksi</th>
+                        <th scope="col" class="px-4 py-3 w-12">No</th>
+                        <th scope="col" class="px-4 sm:px-5 py-3">Tamu</th>
+                        <th scope="col" class="px-4 py-3">Foto</th>
+                        <th scope="col" class="px-4 py-3">Jenis</th>
+                        <th scope="col" class="px-4 py-3 hidden sm:table-cell">Jam</th>
+                        <th scope="col" class="px-4 py-3">Status</th>
+                        <th scope="col" class="px-4 py-3 hidden md:table-cell">Keperluan / Catatan</th>
+                        <th scope="col" class="px-4 py-3 text-center">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-bank-light">
@@ -236,7 +237,7 @@
                                 @endphp
                                 @if($photoUrl)
                                     <button type="button" data-photo="{{ $photoUrl }}" class="photo-preview inline-flex h-12 w-12 items-center justify-center overflow-hidden rounded-lg border border-bank-light bg-bank-light/30 shadow-sm hover:shadow-md transition" aria-label="Lihat foto tamu">
-                                        <img src="{{ $photoUrl }}" alt="Foto tamu" class="h-full w-full object-cover">
+                                        <img src="{{ $photoUrl }}" alt="Foto tamu" loading="lazy" decoding="async" class="h-full w-full object-cover">
                                     </button>
                                 @else
                                     <div class="flex h-12 w-12 items-center justify-center rounded-lg border border-dashed border-bank-light bg-bank-bg text-bank-gray text-xs">Foto</div>
@@ -706,16 +707,6 @@
                     actionToastShown = true;
                 };
 
-                document.querySelectorAll('.photo-preview').forEach((button) => {
-                    button.addEventListener('click', function () {
-                        const src = this.dataset.photo;
-                        if (!src) return;
-                        modalImage.src = src;
-                        modal.classList.remove('hidden');
-                        modal.classList.add('flex');
-                    });
-                });
-
                 const statusLabel = {
                     pending: 'Belum Verifikasi',
                     waiting: 'Disuruh Menunggu',
@@ -797,7 +788,7 @@
 
                 const renderVisitRow = (visit, index) => {
                     const photoCell = visit.photo_url
-                        ? `<button type="button" data-photo="${escapeHtml(visit.photo_url)}" class="photo-preview inline-flex h-12 w-12 items-center justify-center overflow-hidden rounded-lg border border-bank-light bg-bank-light/30 shadow-sm hover:shadow-md transition" aria-label="Lihat foto tamu"><img src="${escapeHtml(visit.photo_url)}" alt="Foto tamu" class="h-full w-full object-cover"></button>`
+                        ? `<button type="button" data-photo="${escapeHtml(visit.photo_url)}" class="photo-preview inline-flex h-12 w-12 items-center justify-center overflow-hidden rounded-lg border border-bank-light bg-bank-light/30 shadow-sm hover:shadow-md transition" aria-label="Lihat foto tamu"><img src="${escapeHtml(visit.photo_url)}" alt="Foto tamu" loading="lazy" decoding="async" class="h-full w-full object-cover"></button>`
                         : `<div class="flex h-12 w-12 items-center justify-center rounded-lg border border-dashed border-bank-light bg-bank-bg text-bank-gray text-xs">Foto</div>`;
 
                     const typeCell = visit.visit_type === 'deliver'
@@ -839,42 +830,38 @@
                     `;
                 };
 
-                const bindPhotoPreview = () => {
-                    document.querySelectorAll('.photo-preview').forEach((button) => {
-                        button.addEventListener('click', function () {
-                            const src = this.dataset.photo;
-                            if (!src) return;
-                            modalImage.src = src;
-                            modal.classList.remove('hidden');
-                            modal.classList.add('flex');
-                        });
-                    });
-                };
+                document.addEventListener('click', (event) => {
+                    if (!(event.target instanceof Element)) return;
 
-                const bindDetailButtons = () => {
-                    document.querySelectorAll('.detail-visit-btn').forEach((button) => {
-                        button.addEventListener('click', function () {
-                            const visitId = this.dataset.visitId;
-                            const visit = latestVisitsMap.get(String(visitId)) || {
-                                id: visitId,
-                                visitor_name: this.dataset.visitorName,
-                                visitor_institution: this.dataset.visitorInstitution,
-                                visitor_phone: this.dataset.visitorPhone,
-                                purpose: this.dataset.purpose,
-                                status: this.dataset.status,
-                                employee_name: this.dataset.employeeName,
-                                visit_type: this.dataset.visitType,
-                                photo_url: this.dataset.photoUrl,
-                            };
-                            if (visit) {
-                                openVisitDetail(visit);
-                            }
-                        });
-                    });
-                };
+                    const photoButton = event.target.closest('.photo-preview');
+                    if (photoButton && tableBody?.contains(photoButton)) {
+                        const src = photoButton.dataset.photo;
+                        if (!src) return;
+                        modalImage.src = src;
+                        modal.classList.remove('hidden');
+                        modal.classList.add('flex');
+                        return;
+                    }
 
-                bindPhotoPreview();
-                bindDetailButtons();
+                    const detailButton = event.target.closest('.detail-visit-btn');
+                    const isQueueButton = Boolean(detailButton?.closest('#open-visit-list'));
+                    const isTableButton = Boolean(detailButton && tableBody?.contains(detailButton));
+                    if (!detailButton || (!isQueueButton && !isTableButton)) return;
+
+                    const visitId = detailButton.dataset.visitId;
+                    const visit = latestVisitsMap.get(String(visitId)) || {
+                        id: visitId,
+                        visitor_name: detailButton.dataset.visitorName,
+                        visitor_institution: detailButton.dataset.visitorInstitution,
+                        visitor_phone: detailButton.dataset.visitorPhone,
+                        purpose: detailButton.dataset.purpose,
+                        status: detailButton.dataset.status,
+                        employee_name: detailButton.dataset.employeeName,
+                        visit_type: detailButton.dataset.visitType,
+                        photo_url: detailButton.dataset.photoUrl,
+                    };
+                    if (visit) openVisitDetail(visit);
+                });
 
                 document.addEventListener('submit', async (event) => {
                     const form = event.target;
@@ -1026,8 +1013,6 @@
                         });
 
                         tableBody.innerHTML = data.visits.map((visit, index) => renderVisitRow(visit, index + 1)).join('');
-                        bindPhotoPreview();
-                        bindDetailButtons();
                         showActionToast();
 
                         if (hasLoadedVisits && newVisits.length > 0) {
