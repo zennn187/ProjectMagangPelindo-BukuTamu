@@ -107,7 +107,6 @@ class GateReportTest extends TestCase
 
         $response = $this->actingAs($admin)->get(route('dashboard'));
         $response->assertOk()
-            ->assertSee('id="open-visits"', false)
             ->assertSee('Antrean Buku Tamu')
             ->assertSee('Scan Gate')
             ->assertSee('Antrean Gate');
@@ -115,7 +114,7 @@ class GateReportTest extends TestCase
         $content = $response->getContent();
         $hrefs = [
             route('dashboard'),
-            route('dashboard', ['section' => 'antrean']).'#open-visits',
+            route('visits.queue'),
             route('gate.scanner'),
             route('gate-reports.index'),
             route('admin.users.index'),

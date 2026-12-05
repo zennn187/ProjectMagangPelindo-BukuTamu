@@ -79,7 +79,7 @@
 @endpush
 
 <figure
-    class="visit-particle-chart overflow-hidden rounded-2xl border border-bank-light bg-white p-4 text-bank-navy shadow-sm sm:p-5"
+    class="visit-particle-chart w-full min-w-0 overflow-hidden rounded-2xl border border-bank-light bg-white p-4 text-bank-navy shadow-sm sm:p-5"
     data-active-week="{{ $activeWeek }}"
     data-month="{{ $monthDate->format('Y-m') }}"
     data-locale="{{ app()->getLocale() }}"
@@ -88,14 +88,14 @@
     <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
             <figcaption class="text-sm font-semibold text-bank-navy">Aktivitas Bulan Ini</figcaption>
-            <p class="mt-1 text-xs text-bank-gray">{{ $monthDate->translatedFormat('F Y') }} · jumlah kunjungan per hari</p>
-            <p class="mt-1 text-[11px] text-bank-gray">Setiap kunjungan menambah 5 titik (1 baris; skala penuh 12/hari)</p>
+            <p class="mt-1 text-xs text-bank-navy">{{ $monthDate->translatedFormat('F Y') }} · jumlah kunjungan per hari</p>
+            <p class="mt-1 text-[11px] text-bank-navy">Setiap kunjungan menambah 5 titik (1 baris; skala penuh 12/hari)</p>
         </div>
         <div class="text-right">
             <p class="visit-particle-total text-2xl font-semibold leading-none text-bank-navy" aria-live="polite">
                 {{ number_format((int) $weeks[$activeWeek]->sum('total')) }}
             </p>
-            <p class="visit-particle-range mt-1 text-[11px] text-bank-gray">
+            <p class="visit-particle-range mt-1 text-[11px] text-bank-navy">
                 {{ $monthDate->copy()->day(($activeWeek - 1) * 7 + 1)->translatedFormat('j M') }}
                 – {{ $monthDate->copy()->day(min($activeWeek * 7, $monthEnd->day))->translatedFormat('j M') }}
             </p>
@@ -113,7 +113,7 @@
                 @endphp
                 <button
                     type="button"
-                    class="visit-particle-week rounded-lg px-3 py-1.5 text-xs font-semibold text-bank-gray hover:bg-bank-light/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-bank-blue {{ $week === $activeWeek ? 'is-selected' : '' }}"
+                    class="visit-particle-week rounded-lg px-3 py-1.5 text-xs font-semibold text-bank-navy hover:bg-bank-light/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-bank-blue {{ $week === $activeWeek ? 'is-selected' : '' }}"
                     data-week="{{ $week }}"
                     data-total="{{ (int) $weekItems->sum('total') }}"
                     data-range="{{ $rangeLabel }}"
@@ -124,7 +124,7 @@
                 >W{{ $week }}</button>
             @endforeach
         </div>
-        <p class="visit-particle-week-label text-xs font-medium text-bank-gray" aria-live="polite">Minggu W{{ $activeWeek }}</p>
+        <p class="visit-particle-week-label text-xs font-medium text-bank-navy" aria-live="polite">Minggu W{{ $activeWeek }}</p>
     </div>
 
     <div class="overflow-x-auto rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-300" tabindex="0" aria-label="Grafik dapat digeser mendatar">
@@ -176,17 +176,7 @@
                                 stroke="var(--chart-tube-border)"
                                 stroke-opacity="0.9"
                             />
-                            @foreach($dots as $dot)
-                                <circle
-                                    class="visit-particle-dot{{ $dot['active'] ? ' is-active' : '' }}"
-                                    style="--particle-delay: {{ $dot['delay'] }}ms"
-                                    cx="{{ $dot['x'] }}"
-                                    cy="{{ $dot['y'] }}"
-                                    r="2.3"
-                                    fill="{{ $dot['active'] ? 'var(--chart-dot-active)' : 'var(--chart-dot-idle)' }}"
-                                    fill-opacity="{{ $dot['active'] ? '1' : '0.82' }}"
-                                />
-                            @endforeach
+                            @foreach($dots as $dot)<circle class="visit-particle-dot{{ $dot['active'] ? ' is-active' : '' }}" @if($dot['active']) style="--particle-delay:{{ $dot['delay'] }}ms" @endif cx="{{ $dot['x'] }}" cy="{{ $dot['y'] }}" r="2.3" fill="{{ $dot['active'] ? 'var(--chart-dot-active)' : 'var(--chart-dot-idle)' }}" fill-opacity="{{ $dot['active'] ? '1' : '0.82' }}"/>@endforeach
                             <text x="{{ $center }}" y="25" text-anchor="middle" fill="currentColor" font-size="12" font-weight="600">{{ $value }}</text>
                             <text x="{{ $center }}" y="202" text-anchor="middle" fill="currentColor" font-size="12">{{ $item['label'] }}</text>
                             <text x="{{ $center }}" y="218" text-anchor="middle" fill="currentColor" fill-opacity="0.7" font-size="10">{{ $date->format('j') }}</text>

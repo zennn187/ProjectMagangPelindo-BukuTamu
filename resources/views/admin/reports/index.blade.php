@@ -96,10 +96,17 @@
                 <h2 class="font-semibold text-bank-navy">Grafik Kunjungan</h2>
                 <p class="mt-1 text-xs text-bank-gray">{{ $from->translatedFormat('d M Y') }} – {{ $to->translatedFormat('d M Y') }}</p>
             </div>
-            <form method="GET" action="{{ route('admin.reports.export') }}" target="_blank" class="inline-block" data-export-form="true">
+            <form method="GET" action="{{ route('admin.reports.export') }}" class="inline-block" data-export-form="true">
                 <input type="hidden" name="from" value="{{ $from->format('Y-m-d') }}">
                 <input type="hidden" name="to" value="{{ $to->format('Y-m-d') }}">
-                <button type="submit" class="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700">Unduh Excel</button>
+                <x-attachment
+                    mode="download"
+                    badge="XLSX"
+                    title="Laporan Kunjungan.xlsx"
+                    :subtitle="$from->format('d/m/Y') . ' - ' . $to->format('d/m/Y')"
+                    button-text="Unduh Excel"
+                    button-class="bg-emerald-600 text-white hover:bg-emerald-700"
+                />
             </form>
         </div>
 

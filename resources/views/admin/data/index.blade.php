@@ -52,8 +52,17 @@
             <form method="POST" action="{{ route('admin.data.restore') }}" enctype="multipart/form-data" class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">
                 @csrf
                 <div class="min-w-0 flex-1">
-                    <label for="backup" class="mb-1 block text-sm font-medium text-bank-navy">File backup (.zip, maksimal 4 MB)</label>
-                    <input id="backup" name="backup" type="file" accept=".zip,application/zip" required class="block min-h-11 w-full rounded-xl border border-bank-light bg-white px-3 py-2 text-sm text-bank-navy">
+                    <label for="backup" class="mb-1.5 block text-sm font-medium text-bank-navy">File backup (.zip, maksimal 4 MB)</label>
+                    <x-attachment
+                        mode="upload"
+                        id="backup"
+                        name="backup"
+                        accept=".zip,application/zip"
+                        :required="true"
+                        badge="ZIP"
+                        title="Belum ada file backup dipilih"
+                        subtitle="Format .zip maksimal 4 MB"
+                    />
                 </div>
                 <button type="submit" class="min-h-11 rounded-xl bg-slate-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800" data-confirm="Arsip akan digabungkan. Data yang sudah ada tidak ditimpa. Pastikan Anda memilih file backup tepercaya." data-confirm-title="Pulihkan backup" data-confirm-action="Pulihkan">Pulihkan backup</button>
             </form>

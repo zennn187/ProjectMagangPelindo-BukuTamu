@@ -116,6 +116,14 @@ class Visit extends Model
         return \App\Support\PhoneHelper::waLink($this->visitor_phone, $message);
     }
 
+    public function scopeDashboardOrder($query)
+    {
+        return $query->orderByRaw(
+            'CASE status WHEN ? THEN 0 WHEN ? THEN 1 WHEN ? THEN 2 WHEN ? THEN 3 WHEN ? THEN 4 ELSE 5 END',
+            [self::STATUS_PENDING, self::STATUS_WAITING, self::STATUS_ACTIVE, self::STATUS_COMPLETED, self::STATUS_REJECTED]
+        )->orderByDesc('created_at')->orderByDesc('id');
+    }
+
     /**
      * Search scope shared by dashboard index + realtime feed (avoids duplication).
      */

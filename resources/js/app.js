@@ -52,7 +52,7 @@ document.addEventListener('submit', (event) => {
     showPageSkeleton(skeleton);
 });
 
-const createToast = ({ title, description, variant = 'default', duration = 3200, action = null }) => {
+const createToast = ({ title, description, variant = 'default', duration = 3200, action = null, loading = false }) => {
     const container = document.getElementById('toast-container');
     if (!container) return;
 
@@ -61,17 +61,29 @@ const createToast = ({ title, description, variant = 'default', duration = 3200,
         default: 'toast-tone-default',
         success: 'toast-tone-success',
         error: 'toast-tone-error',
+        danger: 'toast-tone-danger',
         warning: 'toast-tone-warning',
     }[variant] || 'toast-tone-default';
 
     const theme = document.documentElement.dataset.theme === 'dark' ? 'toast-theme-dark' : 'toast-theme-light';
     toast.className = `toast-item toast-glass ${theme} pointer-events-auto w-[min(360px,calc(100vw-2.5rem))] rounded-2xl border ${tone} p-4`;
-    toast.setAttribute('role', 'status');
+    toast.setAttribute('role', ['error', 'danger'].includes(variant) ? 'alert' : 'status');
     const content = document.createElement('div');
     content.className = 'flex items-start gap-3';
     const icon = document.createElement('div');
-    icon.className = `toast-icon toast-icon-${variant} mt-0.5 flex h-6 w-6 items-center justify-center rounded-full bg-white/10 text-xs font-bold`;
-    icon.textContent = variant === 'error' ? '!' : variant === 'success' ? '✓' : variant === 'warning' ? '!' : 'i';
+    if (loading) {
+        icon.className = 'toast-loading-icon mt-0.5 h-6 w-6 shrink-0 animate-spin';
+        icon.innerHTML = '<svg class="h-full w-full" fill="none" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity=".25" stroke-width="3"/><path d="M21 12a9 9 0 00-9-9" stroke="currentColor" stroke-linecap="round" stroke-width="3"/></svg>';
+    } else {
+        icon.className = `toast-icon toast-icon-${variant} mt-0.5 flex h-6 w-6 items-center justify-center rounded-full bg-white/10 text-xs font-bold`;
+        const path = {
+            success: 'm5 12 4 4L19 6',
+            error: 'M12 5v8m0 5h.01',
+            danger: 'M12 9v4m0 4h.01M12 3 2 21h20L12 3Z',
+            warning: 'M12 5v8m0 5h.01',
+        }[variant] || 'M12 11v6m0-10h.01';
+        icon.innerHTML = `<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
+    }
     const text = document.createElement('div');
     text.className = 'min-w-0 flex-1';
     const heading = document.createElement('div');
@@ -103,18 +115,36 @@ const createToast = ({ title, description, variant = 'default', duration = 3200,
     content.append(icon, text, closeButton);
     toast.appendChild(content);
 
+    let timeoutId = null;
     const close = () => {
+        if (toast.dataset.closing === 'true') return;
+        toast.dataset.closing = 'true';
+        if (timeoutId !== null) clearTimeout(timeoutId);
         toast.classList.add('opacity-0', 'translate-x-2');
         setTimeout(() => toast.remove(), 180);
     };
 
     closeButton.addEventListener('click', close);
     container.appendChild(toast);
-    setTimeout(close, duration);
+    if (duration > 0) timeoutId = setTimeout(close, duration);
+
+    return { close };
 };
 
 window.showToast = createToast;
 window.BukuTamuToast = { show: createToast };
+
+const flash = document.getElementById('toast-container')?.dataset;
+if (flash?.error || flash?.invalid === 'true') {
+    createToast({
+        title: flash.error || 'Formulir belum dapat disimpan.',
+        description: flash.error ? undefined : 'Periksa pesan validasi pada formulir.',
+        variant: 'error',
+        duration: 5000,
+    });
+} else if (flash?.success) {
+    createToast({ title: flash.success, variant: 'success' });
+}
 
 const openAlertDialog = ({ title = 'Konfirmasi', description = '', confirmText = 'Ya, lanjutkan', cancelText = 'Batal', variant = 'default', onConfirm = null, onCancel = null }) => {
     const existing = document.getElementById('shadcn-dialog');
@@ -254,11 +284,144 @@ const confirmLink = async (trigger) => {
 };
 
 const submitExportForm = (form) => {
-    const button = form.querySelector('button[type="submit"]');
+    if (form.dataset.submitting === 'true') return;
+
+    const attachment = form.querySelector('[data-attachment-download]');
+    const button = attachment?.querySelector('[data-attachment-button]') || form.querySelector('button[type="submit"]');
+    const buttonLabel = attachment?.querySelector('[data-attachment-button-label]');
+    const spinner = attachment?.querySelector('[data-attachment-spinner]');
+    const description = attachment?.querySelector('[data-attachment-description]');
+    const progress = attachment?.querySelector('[data-attachment-progress]');
+    const progressFill = attachment?.querySelector('[data-attachment-progress-fill]');
+    const attachmentStatus = attachment?.querySelector('[data-attachment-status]');
+    const originalButtonLabel = buttonLabel?.textContent || button?.textContent || 'Unduh Excel';
+    const originalDescription = description?.textContent || '';
+    const toast = window.BukuTamuToast?.show({
+        title: 'Menyiapkan laporan Excel',
+        description: 'Laporan sedang disiapkan untuk diunduh.',
+        duration: 0,
+        loading: true,
+    });
+
+    form.dataset.submitting = 'true';
     if (button) {
         button.disabled = true;
-        button.innerHTML = '<span class="spinner-ring mr-2"></span>Memproses...';
+        button.setAttribute('aria-busy', 'true');
     }
+    if (buttonLabel) buttonLabel.textContent = 'Menyiapkan...';
+    spinner?.classList.remove('hidden');
+    if (attachment) {
+        attachment.dataset.state = 'processing';
+        attachment.setAttribute('aria-busy', 'true');
+    }
+    if (progress) progress.hidden = false;
+    if (attachmentStatus) attachmentStatus.textContent = 'Menyiapkan file laporan Excel.';
+    if (description) description.textContent = 'Menyiapkan file untuk diunduh...';
+
+    const finish = (state, title, message, variant) => {
+        toast?.close();
+        form.dataset.submitting = 'false';
+        if (button) {
+            button.disabled = false;
+            button.removeAttribute('aria-busy');
+        }
+        if (buttonLabel) buttonLabel.textContent = originalButtonLabel;
+        spinner?.classList.add('hidden');
+        if (attachment) {
+            attachment.dataset.state = state;
+            attachment.removeAttribute('aria-busy');
+            if (attachmentStatus) attachmentStatus.textContent = message;
+            if (state === 'done' && progress && progressFill) {
+                progress.hidden = false;
+                progress.dataset.determinate = 'true';
+                progress.setAttribute('aria-valuenow', '100');
+                progressFill.style.width = '100%';
+            } else if (progress) {
+                progress.hidden = true;
+            }
+            clearTimeout(attachment.resetTimer);
+            attachment.resetTimer = setTimeout(() => {
+                attachment.dataset.state = 'idle';
+                if (progress) progress.hidden = true;
+                if (progressFill) progressFill.style.width = '';
+                if (progress) {
+                    progress.removeAttribute('aria-valuenow');
+                    progress.removeAttribute('data-determinate');
+                }
+                if (description) description.textContent = originalDescription;
+                if (attachmentStatus) attachmentStatus.textContent = '';
+            }, state === 'error' ? 4500 : 2400);
+        }
+
+        window.BukuTamuToast?.show({
+            title,
+            description: message,
+            variant,
+            duration: variant === 'error' ? 5000 : 3600,
+        });
+    };
+
+    const url = new URL(form.action, window.location.href);
+    new FormData(form).forEach((value, key) => {
+        url.searchParams.set(key, String(value));
+    });
+
+    const request = new XMLHttpRequest();
+    request.open('GET', url.toString());
+    request.responseType = 'blob';
+    request.setRequestHeader('Accept', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    request.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+    request.addEventListener('progress', (event) => {
+        if (!event.lengthComputable || event.total <= 0) return;
+        const percentage = Math.min(100, Math.round((event.loaded / event.total) * 100));
+        if (progressFill) {
+            progressFill.style.width = `${percentage}%`;
+            progressFill.parentElement?.setAttribute('aria-valuenow', String(percentage));
+            progressFill.parentElement?.setAttribute('data-determinate', 'true');
+        }
+        if (description) description.textContent = `Mengunduh laporan... ${percentage}%`;
+        if (attachmentStatus) attachmentStatus.textContent = `Mengunduh laporan, ${percentage}% selesai.`;
+    });
+    request.addEventListener('load', () => {
+        const contentType = (request.getResponseHeader('Content-Type') || '').toLowerCase();
+        if (request.status < 200 || request.status >= 300 || (!contentType.includes('spreadsheetml') && !contentType.includes('octet-stream'))) {
+            const statusDetail = request.status >= 400 ? ` (HTTP ${request.status})` : '';
+            finish('error', 'Unduhan gagal', `Laporan tidak dapat disiapkan${statusDetail}. Silakan coba lagi.`, 'error');
+            return;
+        }
+
+        const blob = request.response;
+        if (!(blob instanceof Blob) || blob.size === 0) {
+            finish('error', 'Unduhan gagal', 'File laporan kosong atau tidak dapat dibaca. Silakan coba lagi.', 'error');
+            return;
+        }
+
+        const disposition = request.getResponseHeader('Content-Disposition') || '';
+        const encodedFilename = disposition.match(/filename\*=UTF-8''([^;]+)/i)?.[1];
+        const plainFilename = disposition.match(/filename="?([^";]+)"?/i)?.[1];
+        let filename = 'laporan-kunjungan.xlsx';
+        try {
+            filename = encodedFilename ? decodeURIComponent(encodedFilename) : (plainFilename || filename);
+        } catch (error) {
+            filename = plainFilename || filename;
+        }
+        filename = filename.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_');
+
+        const objectUrl = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = objectUrl;
+        link.download = filename;
+        link.hidden = true;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
+        finish('done', 'Laporan siap diunduh', 'File Excel berhasil disiapkan dan unduhannya telah dimulai.', 'success');
+    });
+    request.addEventListener('error', () => {
+        finish('error', 'Koneksi bermasalah', 'Laporan belum dapat diunduh. Periksa koneksi lalu coba lagi.', 'error');
+    });
+    request.send();
 };
 
 const ensureSubmitLoader = () => {
@@ -288,7 +451,7 @@ const submitWithConfirmation = async (event) => {
         if (form.dataset.asyncAction === 'true') return;
 
         if (form.dataset.exportForm === 'true') {
-            if (form.target === '_blank') return;
+            event.preventDefault();
             submitExportForm(form);
             return;
         }

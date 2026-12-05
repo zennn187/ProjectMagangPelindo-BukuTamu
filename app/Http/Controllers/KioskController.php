@@ -10,7 +10,6 @@ use App\Services\PhotoService;
 use App\Support\PhoneHelper;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -38,11 +37,7 @@ class KioskController extends Controller
     public function employees(): JsonResponse
     {
         try {
-            $employees = Cache::remember(
-                'employees.active',
-                3600,
-                fn () => Employee::active()->orderBy('name')->get(['id', 'name', 'department'])
-            );
+            $employees = Employee::active()->orderBy('name')->get(['id', 'name', 'department']);
 
             return response()->json([
                 'employees' => $employees->map(fn (Employee $employee) => [
@@ -50,7 +45,7 @@ class KioskController extends Controller
                     'name' => $employee->name,
                     'department' => $employee->department,
                 ])->values(),
-            ]);
+            ])->header('Cache-Control', 'no-store');
         } catch (Throwable $exception) {
             Log::warning('Kiosk employee list unavailable', [
                 'exception_class' => $exception::class,
@@ -90,6 +85,8 @@ class KioskController extends Controller
             }
         }
 
+        $blacklistHit = Blacklist::matches(Blacklist::names(), $data['visitor_name'], $data['visitor_institution']);
+
         $visit = DB::transaction(function () use ($data, $employeeId, $deliveryPref, $photoData) {
             $visit = Visit::create([
                 'visitor_name' => $data['visitor_name'],
@@ -120,22 +117,13 @@ class KioskController extends Controller
             \Illuminate\Support\Facades\Log::warning('WA dispatch failed: '.$e->getMessage());
         }
 
-        // Blacklist alert: cek di SQL (LIKE dua arah), bukan load semua baris.
-        // Portable MySQL + SQLite (SQLite tidak punya CONCAT).
-        $visitorName = mb_strtolower(trim($data['visitor_name']));
-        $visitorInst = mb_strtolower(trim($data['visitor_institution']));
-        $concat = DB::getDriverName() === 'sqlite'
-            ? "'%' || LOWER(name_or_institution) || '%'"
-            : 'CONCAT("%", LOWER(name_or_institution), "%")';
-        $blacklistHit = Blacklist::query()
-            ->whereRaw('LOWER(name_or_institution) LIKE ?', ['%'.$visitorName.'%'])
-            ->orWhereRaw('? LIKE '.$concat, [$visitorName])
-            ->orWhereRaw('? LIKE '.$concat, [$visitorInst])
-            ->exists();
-
         $message = $blacklistHit
-            ? 'Kunjungan Anda berhasil dikirim. Silakan lapor ke meja resepsionis untuk proses selanjutnya.'
+            ? 'Pengajuan sudah diterima dan memerlukan pemeriksaan petugas. Silakan hubungi meja resepsionis.'
             : 'Terima kasih, kunjungan Anda berhasil dikirim. Silakan menunggu verifikasi dari resepsionis.';
+
+        if ($blacklistHit) {
+            \App\Services\BlacklistAlerts::record();
+        }
 
         return response()->json([
             'visit' => $visit,
@@ -180,6 +168,11 @@ class KioskController extends Controller
     public function badge(string $token)
     {
         $visit = Visit::where('qr_code_token', $token)->firstOrFail();
+
+        if ($visit->status !== Visit::STATUS_ACTIVE
+            && $visit->statusHistory()->where('action', 'gate-review-required')->exists()) {
+            abort(404);
+        }
 
         return view('kiosk.badge', compact('visit'));
     }

@@ -157,7 +157,7 @@ class VisitLatestTest extends TestCase
         $this->assertStringNotContainsString('Tolak</button>', $rows[1]);
     }
 
-    public function test_dashboard_unresolved_queue_includes_older_open_visits_but_excludes_terminal_statuses(): void
+    public function test_queue_page_includes_older_open_visits_but_excludes_terminal_statuses(): void
     {
         $this->travelTo(Carbon::create(2026, 11, 24, 12));
         Cache::forget('dashboard.monthly.2026-11');
@@ -187,22 +187,24 @@ class VisitLatestTest extends TestCase
             ]);
         }
 
-        $response = $this->actingAs($user)->get(route('dashboard'));
+        $response = $this->actingAs($user)->get(route('visits.queue'));
 
         $response->assertOk()
             ->assertSee('Antrean Buku Tamu Belum Selesai')
-            ->assertSee('Belum Dijawab')
-            ->assertSee('Diminta Menunggu')
-            ->assertSee('Sudah Checkin')
-            ->assertDontSee('Sudah Checkout')
-            ->assertDontSee('Sudah Ditolak')
-            ->assertSee('id="open-visit-total" data-count="3"', false)
-            ->assertSee('data-open-status="pending"', false)
-            ->assertSee('data-open-status="waiting"', false)
-            ->assertSee('data-open-status="active"', false);
+            ->assertSee('Belum direspons')
+            ->assertSee('Menunggu')
+            ->assertSee('Sedang di dalam')
+            ->assertSee('id="open-visits"', false)
+            ->assertSee('3 belum selesai');
+
+        preg_match('/<ul id="open-visit-list"[^>]*>(.*?)<\/ul>/s', $response->getContent(), $openVisitList);
+        $this->assertArrayHasKey(1, $openVisitList);
+        $this->assertSame(3, substr_count($openVisitList[1], 'data-visit-id='));
+        $this->assertStringNotContainsString('Sudah Checkout', $openVisitList[1]);
+        $this->assertStringNotContainsString('Sudah Ditolak', $openVisitList[1]);
     }
 
-    public function test_dashboard_open_queue_shows_five_visits_per_page_with_bubble_pagination(): void
+    public function test_queue_page_shows_five_open_visits_per_page_with_bubble_pagination(): void
     {
         $user = User::factory()->create(['role' => 'receptionist']);
 
@@ -218,21 +220,25 @@ class VisitLatestTest extends TestCase
             ]);
         }
 
-        $firstPage = $this->actingAs($user)->get(route('dashboard'));
+        $firstPage = $this->actingAs($user)->get(route('visits.queue'));
         $firstPage->assertOk()
-            ->assertSee('Antrean Buku Tamu')
+            ->assertSee('Antrean Buku Tamu Belum Selesai')
             ->assertSee('open_page=2')
-            ->assertSee('rounded-full bg-bank-blue', false);
+            ->assertSee('rounded-full border border-bank-blue bg-bank-blue', false);
+
+        $this->get(route('dashboard'))
+            ->assertOk()
+            ->assertDontSee('<ul id="open-visit-list"', false);
 
         preg_match('/<ul id="open-visit-list"[^>]*>(.*?)<\/ul>/s', $firstPage->getContent(), $firstPageQueue);
         $this->assertArrayHasKey(1, $firstPageQueue);
-        $this->assertSame(5, substr_count($firstPageQueue[1], 'data-open-visit-id='));
+        $this->assertSame(5, substr_count($firstPageQueue[1], 'data-visit-id='));
         $this->assertStringNotContainsString('Tamu antrean 6', $firstPageQueue[1]);
 
-        $secondPage = $this->actingAs($user)->get(route('dashboard', ['open_page' => 2]));
+        $secondPage = $this->actingAs($user)->get(route('visits.queue', ['open_page' => 2]));
         preg_match('/<ul id="open-visit-list"[^>]*>(.*?)<\/ul>/s', $secondPage->getContent(), $secondPageQueue);
         $this->assertArrayHasKey(1, $secondPageQueue);
-        $this->assertSame(1, substr_count($secondPageQueue[1], 'data-open-visit-id='));
+        $this->assertSame(1, substr_count($secondPageQueue[1], 'data-visit-id='));
         $this->assertStringContainsString('Tamu antrean 6', $secondPageQueue[1]);
     }
 

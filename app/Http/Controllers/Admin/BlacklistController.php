@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Blacklist;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class BlacklistController extends Controller
@@ -43,9 +45,18 @@ class BlacklistController extends Controller
         $data = $request->validate([
             'name_or_institution' => ['required', 'string', 'max:255'],
             'reason' => ['required', 'string'],
+        ], [], [
+            'name_or_institution' => 'nama atau instansi',
+            'reason' => 'alasan',
         ]);
 
-        Blacklist::create($data);
+        $this->ensureUniqueName($data['name_or_institution']);
+
+        try {
+            Blacklist::create($data);
+        } catch (QueryException) {
+            return back()->withInput()->with('error', 'Entri daftar hitam gagal ditambahkan.');
+        }
 
         return redirect()->route('admin.blacklists.index')->with('success', 'Entri daftar hitam ditambahkan.');
     }
@@ -70,9 +81,20 @@ class BlacklistController extends Controller
         $data = $request->validate([
             'name_or_institution' => ['required', 'string', 'max:255'],
             'reason' => ['required', 'string'],
+        ], [], [
+            'name_or_institution' => 'nama atau instansi',
+            'reason' => 'alasan',
         ]);
 
-        $blacklist->update($data);
+        $this->ensureUniqueName($data['name_or_institution'], $blacklist);
+
+        try {
+            if (! $blacklist->update($data)) {
+                return back()->withInput()->with('error', 'Entri daftar hitam gagal diperbarui.');
+            }
+        } catch (QueryException) {
+            return back()->withInput()->with('error', 'Entri daftar hitam gagal diperbarui.');
+        }
 
         return redirect()->route('admin.blacklists.index')->with('success', 'Entri daftar hitam diperbarui.');
     }
@@ -84,8 +106,23 @@ class BlacklistController extends Controller
     {
         Gate::authorize('is-admin');
 
-        $blacklist->delete();
+        try {
+            if (! $blacklist->delete()) {
+                return back()->with('error', 'Entri daftar hitam gagal dihapus.');
+            }
+        } catch (QueryException) {
+            return back()->with('error', 'Entri daftar hitam gagal dihapus.');
+        }
 
         return redirect()->route('admin.blacklists.index')->with('success', 'Entri daftar hitam dihapus.');
+    }
+
+    private function ensureUniqueName(string $name, ?Blacklist $except = null): void
+    {
+        if (Blacklist::matches(Blacklist::names($except), $name)) {
+            throw ValidationException::withMessages([
+                'name_or_institution' => 'Nama atau instansi ini sudah ada dalam daftar hitam.',
+            ]);
+        }
     }
 }

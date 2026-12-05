@@ -8,30 +8,29 @@
         <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
         @vite('resources/js/badge.js')
         <style>
-            :root { --navy: #091a3a; --blue: #1d4ed8; --green: #16a34a; --ink: #20304f; --muted: #64748b; --line: #dbe5f2; }
+            :root { --navy: #343c6a; --blue: #1814f3; --ink: #19264a; --muted: #536483; --line: #e6eff5; --canvas: #f5f7fa; }
             * { box-sizing: border-box; }
-            body { min-height: 100vh; margin: 0; font-family: Figtree, ui-sans-serif, system-ui, sans-serif; color: var(--ink); background: radial-gradient(circle at top left, rgba(59,130,246,.12), transparent 30%), linear-gradient(145deg, #eef4fb, #f8fafc 55%, #e8f0fb); display: flex; justify-content: center; padding: 28px 16px 44px; }
-            .page-shell { width: min(100%, 390px); }
-            .actions { display: flex; gap: 10px; justify-content: center; margin-bottom: 16px; }
-            .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 10px 16px; border: 1px solid transparent; border-radius: 12px; color: #fff; background: var(--blue); box-shadow: 0 10px 24px rgba(29,78,216,.2); font-size: 13px; font-weight: 700; cursor: pointer; transition: transform .2s ease, box-shadow .2s ease, background .2s ease; }
-            .btn:hover { transform: translateY(-1px); box-shadow: 0 14px 28px rgba(29,78,216,.26); background: #1e40af; }
-            .btn.secondary { color: var(--navy); background: rgba(255,255,255,.68); border-color: rgba(148,163,184,.35); box-shadow: 0 8px 20px rgba(15,23,42,.06); }
-            .btn.secondary:hover { background: #fff; }
-            .badge { width: 100%; overflow: hidden; border: 1px solid rgba(148,163,184,.3); border-radius: 28px; background: rgba(255,255,255,.82); box-shadow: 0 24px 60px rgba(15,23,42,.12); backdrop-filter: blur(14px); }
-            .badge-head { position: relative; overflow: hidden; padding: 24px 24px 22px; color: #fff; background: linear-gradient(135deg, #091a3a, #123b78 68%, #1d4ed8); }
-            .badge-head::after { content: ''; position: absolute; right: -36px; top: -48px; width: 150px; height: 150px; border: 1px solid rgba(147,197,253,.25); border-radius: 38px; transform: rotate(30deg); }
-            .brand-line { position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; }
-            .brand-mark { display: inline-flex; width: 38px; height: 38px; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,.24); border-radius: 12px; background: rgba(255,255,255,.1); font-size: 18px; font-weight: 700; }
-            .eyebrow { font-size: 10px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: rgba(255,255,255,.66); }
-            .badge-title { margin: 18px 0 0; font-size: 24px; line-height: 1.1; letter-spacing: -.03em; }
-            .badge-subtitle { margin: 7px 0 0; color: rgba(255,255,255,.72); font-size: 12px; }
-            .status { position: absolute; right: 20px; bottom: 22px; z-index: 1; padding: 6px 10px; border: 1px solid rgba(134,239,172,.35); border-radius: 999px; color: #dcfce7; background: rgba(22,163,74,.2); font-size: 10px; font-weight: 700; }
-            .qr { display: flex; flex-direction: column; align-items: center; padding: 24px 24px 20px; }
-            .qr-frame { display: flex; width: 210px; height: 210px; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 22px; background: #fff; box-shadow: 0 12px 26px rgba(15,23,42,.08); cursor: zoom-in; transition: transform .2s ease, box-shadow .2s ease; }
-            .qr-frame:hover { transform: translateY(-2px); box-shadow: 0 16px 32px rgba(15,23,42,.13); }
-            .qr-frame:focus-visible { outline: 3px solid rgba(29,78,216,.3); outline-offset: 4px; }
-            .qr-frame svg { max-width: 176px; max-height: 176px; }
-            .qr-note { margin: 14px 0 0; color: var(--muted); font-size: 11px; text-align: center; }
+            body { min-height: 100vh; margin: 0; font-family: Figtree, ui-sans-serif, system-ui, sans-serif; color: var(--ink); background: var(--canvas); display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; padding: clamp(16px, 4vw, 32px) 16px; }
+            .page-shell { width: min(100%, 400px); }
+            .actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 16px; }
+            .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 14px; border: 1px solid transparent; border-radius: 10px; color: #fff; background: var(--blue); font: 700 13px Figtree, sans-serif; cursor: pointer; transition: transform .2s ease, background .2s ease; }
+            .btn:hover { transform: translateY(-1px); background: #3730a3; }
+            .btn.secondary { color: var(--navy); background: #fff; border-color: var(--line); }
+            .btn.secondary:hover { background: var(--line); }
+            .badge { width: 100%; overflow: hidden; border: 1px solid var(--line); border-radius: 20px; background: #fff; box-shadow: 0 12px 30px rgba(25,38,74,.08); }
+            .badge-head { position: relative; padding: 22px clamp(18px, 5vw, 24px); color: #fff; background: linear-gradient(120deg, #091a3a, #123b78); border-bottom: 1px solid var(--line); }
+            .brand-line { display: flex; align-items: center; gap: 10px; }
+            .brand-mark { display: grid; width: 38px; height: 38px; flex: none; place-items: center; padding: 5px; border: 1px solid rgba(255,255,255,.6); border-radius: 10px; background: #fff; }
+            .brand-mark img { display: block; width: 100%; height: 100%; object-fit: contain; }
+            .eyebrow { font-size: 11px; font-weight: 600; letter-spacing: .07em; color: #e6eff5; text-transform: uppercase; }
+            .badge-title { margin: 16px 0 0; font-size: 25px; line-height: 1.12; letter-spacing: -.025em; }
+            .badge-subtitle { margin: 7px 0 0; color: #e6eff5; font-size: 12px; line-height: 1.5; }
+            .qr { display: flex; flex-direction: column; align-items: center; padding: 18px 16px 14px; }
+            .qr-frame { display: grid; width: min(100%, 214px); aspect-ratio: 1; place-items: center; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: #fff; cursor: zoom-in; transition: transform .2s ease, box-shadow .2s ease; }
+            .qr-frame:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(25,38,74,.1); }
+            button:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+            .qr-frame svg { display: block; width: 100%; height: auto; max-width: 180px; }
+            .qr-note { margin: 10px 0 0; color: var(--muted); font-size: 12px; text-align: center; }
             .qr-modal { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(9,26,58,.72); backdrop-filter: blur(12px); }
             .qr-modal[hidden] { display: none; }
             .qr-modal-card { position: relative; width: min(100%, 440px); padding: 18px; border: 1px solid rgba(255,255,255,.3); border-radius: 28px; background: rgba(255,255,255,.92); box-shadow: 0 30px 90px rgba(2,6,23,.42); text-align: center; }
@@ -40,13 +39,15 @@
             .qr-modal-frame { display: flex; min-height: min(70vh, 360px); align-items: center; justify-content: center; padding: 24px; border: 1px solid var(--line); border-radius: 22px; background: #fff; }
             .qr-modal-frame svg { width: min(100%, 300px); height: auto; max-height: min(60vh, 300px); }
             .qr-modal-close { position: absolute; top: -14px; right: -14px; display: inline-flex; width: 42px; height: 42px; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,.8); border-radius: 999px; color: var(--navy); background: #fff; box-shadow: 0 10px 24px rgba(2,6,23,.24); font-size: 22px; line-height: 1; cursor: pointer; }
-            .meta { padding: 2px 24px 24px; }
-            .meta .row { display: flex; justify-content: space-between; gap: 18px; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 12px; }
-            .meta .row span { color: var(--muted); }
-            .meta .row strong { max-width: 62%; color: var(--navy); font-weight: 700; text-align: right; overflow-wrap: anywhere; }
-            .badge-footer { padding: 14px 24px; color: var(--muted); background: #f7faff; font-size: 10px; text-align: center; }
+            .meta { margin: 0; padding: 0 clamp(16px, 5vw, 24px) 14px; }
+            .meta .row { display: grid; grid-template-columns: minmax(64px, 1fr) minmax(0, 2fr); gap: 10px; align-items: baseline; padding: 8px 0; font-size: 13px; line-height: 1.35; }
+            .meta .row + .row { border-top: 1px solid var(--line); }
+            .meta dt { color: var(--muted); }
+            .meta dd { margin: 0; font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+            .meta .row:first-child dd { font-size: 15px; font-weight: 700; }
+            .badge-footer { padding: 10px 16px; border-top: 1px solid var(--line); color: var(--muted); background: var(--canvas); font-size: 11px; text-align: center; }
             @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
-            @media print { body { min-height: auto; padding: 0; background: #fff; } .noprint { display: none !important; } .badge { border: 0; box-shadow: none; } }
+            @media print { body { min-height: auto; padding: 0; background: #fff; } .noprint { display: none !important; } .badge { border-radius: 0; box-shadow: none; break-inside: avoid; } }
         </style>
     </head>
     <body>
@@ -58,29 +59,25 @@
             <div class="badge">
                 <div class="badge-head">
                     <div class="brand-line">
-                        <span class="brand-mark">P</span>
-                        <div>
-                            <div class="eyebrow">Pelindo Regional 1</div>
-                            <div style="margin-top:2px; font-size:13px; font-weight:700;">Dumai</div>
-                        </div>
+                        <span class="brand-mark"><img src="{{ asset('images/logo_pelindo_aja.png') }}" alt=""></span>
+                        <div class="eyebrow">Pelindo Regional 1 Dumai</div>
                     </div>
                     <h1 class="badge-title">Badge Tamu</h1>
                     <p class="badge-subtitle">Tunjukkan QR ini kepada petugas saat tiba.</p>
-                    <span class="status">Terverifikasi</span>
                 </div>
                 <div class="qr">
                     <button type="button" class="qr-frame" id="qr-zoom-trigger" aria-label="Perbesar QR code untuk dipindai">
                         {!! $visit->qrCodeSvg() !!}
                     </button>
-                    <p class="qr-note">Scan untuk memvalidasi kunjungan</p>
+                    <p class="qr-note">Ketuk QR untuk memperbesar</p>
                 </div>
-                <div class="meta">
-                    <div class="row"><span>Nama</span><strong>{{ $visit->visitor_name }}</strong></div>
-                    <div class="row"><span>Instansi</span><strong>{{ $visit->visitor_institution }}</strong></div>
-                    <div class="row"><span>Tujuan</span><strong>{{ $visit->employee?->name ?? '-' }}</strong></div>
-                    <div class="row"><span>Keperluan</span><strong>{{ Str::limit($visit->purpose, 40) }}</strong></div>
-                    <div class="row"><span>Tanggal</span><strong>{{ $visit->created_at?->format('d/m/Y H:i') }}</strong></div>
-                </div>
+                <dl class="meta">
+                    <div class="row"><dt>Nama</dt><dd>{{ $visit->visitor_name }}</dd></div>
+                    <div class="row"><dt>Instansi</dt><dd>{{ $visit->visitor_institution }}</dd></div>
+                    <div class="row"><dt>Tujuan</dt><dd>{{ $visit->employee?->name ?? '-' }}</dd></div>
+                    <div class="row"><dt>Keperluan</dt><dd>{{ Str::limit($visit->purpose, 40) }}</dd></div>
+                    <div class="row"><dt>Tanggal</dt><dd>{{ $visit->created_at?->format('d/m/Y H:i') }}</dd></div>
+                </dl>
                 <div class="badge-footer">Buku Tamu Digital · PT. Pelindo Regional 1 Dumai</div>
             </div>
         </div>

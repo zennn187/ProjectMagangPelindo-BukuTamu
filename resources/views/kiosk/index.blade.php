@@ -1024,13 +1024,10 @@
 <!-- Success modal -->
             <div id="success-modal" class="hidden fixed inset-0 bg-bank-navy/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
                 <div class="success-modal-card bg-white text-bank-navy rounded-3xl max-w-md w-full p-6 text-center shadow-xl">
-                    <div id="blacklist-alert" class="hidden mb-4 rounded-xl bg-red-50 border border-red-200 text-bank-red px-4 py-3 text-sm">
-                        ⚠️ Nama anda terdeteksi dalam daftar hitam. Mohon menunggu dan segera laporkan diri kepada resepsionis.
-                    </div>
-                    <div class="success-check mx-auto h-14 w-14 rounded-full bg-bank-bg flex items-center justify-center mb-3">
+                    <div id="submission-success-icon" class="success-check mx-auto h-14 w-14 rounded-full bg-bank-bg flex items-center justify-center mb-3">
                         <svg class="h-8 w-8 text-bank-green" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
                     </div>
-                    <h2 class="text-xl font-semibold text-bank-navy">Kunjungan Terkirim</h2>
+                    <h2 id="submission-result-title" class="text-xl font-semibold text-bank-navy">Kunjungan Terkirim</h2>
                     <p id="success-msg" class="mt-2 text-sm text-bank-gray"></p>
                     <a id="badge-link" href="#" target="_blank" class="badge-link-entrance mt-5 inline-block rounded-xl bg-bank-blue px-5 py-2.5 text-sm font-medium text-white shadow-lg shadow-bank-blue/25 hover:bg-indigo-700 transition-colors">Lihat QR Badge</a>
                     <button type="button" onClick="location.reload()" class="mt-3 block w-full rounded-xl bg-bank-light px-5 py-2.5 text-sm font-medium text-bank-navy hover:bg-bank-light/70 transition-colors">Selesai</button>
@@ -1134,7 +1131,6 @@
             const successModal = document.getElementById('success-modal');
             const successMsg = document.getElementById('success-msg');
             const badgeLink = document.getElementById('badge-link');
-            const blacklistAlert = document.getElementById('blacklist-alert');
             const pageLoadingOverlay = document.getElementById('page-loading-overlay');
             const connectionStatus = document.getElementById('kiosk-connection-status');
             const employeeSelect = document.querySelector('[data-employee-select]');
@@ -1166,6 +1162,7 @@
                 try {
                     const response = await fetch(@json(route('kiosk.employees')), {
                         headers: { 'Accept': 'application/json' },
+                        cache: 'no-store',
                         signal: controller.signal,
                     });
                     if (!response.ok) throw new Error('Daftar pegawai gagal dimuat.');
@@ -1194,7 +1191,7 @@
                     window.clearTimeout(timeoutId);
                 }
             };
-            loadEmployees();
+            window.addEventListener('kiosk:form-opened', loadEmployees);
 
             const hidePageLoading = function () {
                 if (pageLoadingOverlay) {
@@ -1374,16 +1371,16 @@
                     }
 
                     window.BukuTamuToast?.show({
-                        title: 'Kunjungan berhasil dikirim',
+                        title: data.blacklisted ? 'Perlu pemeriksaan petugas' : 'Kunjungan berhasil dikirim',
                         description: data.message,
-                        variant: 'success',
+                        variant: data.blacklisted ? 'warning' : 'success',
                         duration: 3200,
                     });
 
                     successMsg.textContent = data.message;
                     badgeLink.href = '{{ url("badge") }}' + '/' + data.visit.qr_code_token;
-                    if (data.blacklisted) blacklistAlert.classList.remove('hidden');
-                    else blacklistAlert.classList.add('hidden');
+                    document.getElementById('submission-result-title').textContent = data.blacklisted ? 'Perlu pemeriksaan petugas' : 'Kunjungan Terkirim';
+                    document.getElementById('submission-success-icon').classList.toggle('hidden', data.blacklisted);
                     successModal.classList.remove('hidden');
                     form.reset();
                     photoInput.value = '';

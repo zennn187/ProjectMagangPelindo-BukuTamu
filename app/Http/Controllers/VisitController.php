@@ -29,29 +29,11 @@ class VisitController extends Controller
             'options' => ['min_range' => 1, 'max_range' => $maxChartWeek],
         ]) ?: min($maxChartWeek, (int) ceil(now()->day / 7));
 
-        $query = Visit::with('employee')->withExists('photo')->forDay($selectedDay)->search($search);
+        $query = Visit::with('employee')->withExists(['photo', 'statusHistory as gate_review_exists' => fn ($q) => $q->where('action', 'gate-review-required')])->forDay($selectedDay)->search($search);
 
-        $visits = $query->orderBy('created_at', 'desc')->paginate(5)->appends($request->query());
+        $visits = $query->dashboardOrder()->paginate(5)->appends($request->query());
 
         $counts = $this->dashboardCounts($selectedDay, $search);
-
-        $openVisitStatuses = [Visit::STATUS_PENDING, Visit::STATUS_WAITING, Visit::STATUS_ACTIVE];
-        $openVisits = Visit::with('employee')->withExists('photo')
-            ->whereIn('status', $openVisitStatuses)
-            ->orderBy('created_at')
-            ->paginate(5, ['*'], 'open_page')
-            ->appends($request->query());
-        $openVisitStatusCounts = Visit::query()
-            ->whereIn('status', $openVisitStatuses)
-            ->selectRaw('status, COUNT(*) as aggregate')
-            ->groupBy('status')
-            ->pluck('aggregate', 'status');
-        $openVisitCounts = [
-            'pending' => (int) ($openVisitStatusCounts[Visit::STATUS_PENDING] ?? 0),
-            'waiting' => (int) ($openVisitStatusCounts[Visit::STATUS_WAITING] ?? 0),
-            'active' => (int) ($openVisitStatusCounts[Visit::STATUS_ACTIVE] ?? 0),
-        ];
-        $openVisitCounts['total'] = array_sum($openVisitCounts);
 
         $monthStart = now()->startOfMonth();
         $monthly = Cache::remember('dashboard.monthly.'.$monthStart->format('Y-m'), 300, function () use ($monthStart) {
@@ -89,9 +71,77 @@ class VisitController extends Controller
             'recentVisits',
             'selectedDay',
             'search',
-            'chartWeek',
+            'chartWeek'
+        ));
+    }
+
+    /**
+     * Dedicated queue & history page for unfinished and completed/rejected visits.
+     */
+    public function queue(Request $request): View
+    {
+        Gate::authorize('is-receptionist-or-admin');
+
+        $openVisitStatuses = [Visit::STATUS_PENDING, Visit::STATUS_WAITING, Visit::STATUS_ACTIVE];
+        $openSearch = trim((string) $request->input('open_search', ''));
+        $openStatus = (string) $request->input('open_status', '');
+
+        $openQuery = Visit::with('employee')->withExists(['photo', 'statusHistory as gate_review_exists' => fn ($q) => $q->where('action', 'gate-review-required')])
+            ->whereIn('status', $openVisitStatuses)
+            ->search($openSearch);
+
+        if (in_array($openStatus, $openVisitStatuses, true)) {
+            $openQuery->where('status', $openStatus);
+        }
+
+        $openVisits = $openQuery
+            ->orderBy('created_at')
+            ->paginate(5, ['*'], 'open_page')
+            ->appends($request->query());
+
+        $openVisitStatusCounts = Visit::query()
+            ->whereIn('status', $openVisitStatuses)
+            ->selectRaw('status, COUNT(*) as aggregate')
+            ->groupBy('status')
+            ->pluck('aggregate', 'status');
+        $openVisitCounts = [
+            'pending' => (int) ($openVisitStatusCounts[Visit::STATUS_PENDING] ?? 0),
+            'waiting' => (int) ($openVisitStatusCounts[Visit::STATUS_WAITING] ?? 0),
+            'active' => (int) ($openVisitStatusCounts[Visit::STATUS_ACTIVE] ?? 0),
+        ];
+        $openVisitCounts['total'] = array_sum($openVisitCounts);
+
+        $historyStatuses = [Visit::STATUS_COMPLETED, Visit::STATUS_REJECTED];
+        $historySearch = trim((string) $request->input('history_search', ''));
+        $historyStatus = (string) $request->input('history_status', '');
+        $historyDay = $request->filled('history_day') ? $this->safeDay($request->input('history_day')) : '';
+
+        $historyQuery = Visit::with('employee')->withExists('photo')
+            ->whereIn('status', $historyStatuses)
+            ->search($historySearch);
+
+        if (in_array($historyStatus, $historyStatuses, true)) {
+            $historyQuery->where('status', $historyStatus);
+        }
+
+        if ($historyDay !== '') {
+            $historyQuery->forDay($historyDay);
+        }
+
+        $historyVisits = $historyQuery
+            ->orderByDesc('updated_at')
+            ->paginate(5, ['*'], 'history_page')
+            ->appends($request->query());
+
+        return view('reception.queue', compact(
             'openVisits',
-            'openVisitCounts'
+            'openVisitCounts',
+            'openSearch',
+            'openStatus',
+            'historyVisits',
+            'historySearch',
+            'historyStatus',
+            'historyDay'
         ));
     }
 
@@ -130,16 +180,20 @@ class VisitController extends Controller
         $selectedDay = $request->filled('day') ? $this->safeDay($request->input('day')) : now()->toDateString();
         $search = trim((string) $request->input('search', ''));
 
-        $query = Visit::with('employee')->withExists('photo')->forDay($selectedDay)->search($search)->orderBy('created_at', 'desc');
+        $query = Visit::with('employee')->withExists(['photo', 'statusHistory as gate_review_exists' => fn ($q) => $q->where('action', 'gate-review-required')])->forDay($selectedDay)->search($search)->dashboardOrder();
 
         $paginator = $query->paginate(5)->appends($request->query());
 
-        $visits = $paginator->getCollection()->map(function (Visit $visit) {
+        $isAdmin = $request->user()->isAdmin();
+        $blacklistNames = $isAdmin ? \App\Models\Blacklist::names() : [];
+        $visits = $paginator->getCollection()->map(function (Visit $visit) use ($blacklistNames) {
                 return [
                     'id' => $visit->id,
                     'qr_code_token' => $visit->qr_code_token,
                     'visitor_name' => $visit->visitor_name,
                     'visitor_institution' => $visit->visitor_institution,
+                    'blacklist_match' => \App\Models\Blacklist::matches($blacklistNames, $visit->visitor_name, $visit->visitor_institution),
+                    'gate_review_required' => $visit->status === Visit::STATUS_PENDING && (bool) $visit->gate_review_exists,
                     'visitor_phone' => $visit->visitor_phone,
                     'employee_name' => $visit->employee?->name ?? '—',
                     'purpose' => $visit->purpose,
@@ -164,6 +218,7 @@ class VisitController extends Controller
 
         return response()->json([
             'visits' => $visits,
+            ...($isAdmin ? ['blacklist_alerts' => \App\Services\BlacklistAlerts::claim($request->user()->id)] : []),
             'total' => $paginator->total(),
             'selected_day' => $selectedDay,
             'counts' => $this->dashboardCounts($selectedDay, $search),
@@ -177,15 +232,29 @@ class VisitController extends Controller
     {
         $this->authorizeVisit($visit, [Visit::STATUS_PENDING, Visit::STATUS_WAITING]);
 
-        $visit = app(VisitStatusService::class)->transition(
-            $visit,
-            [Visit::STATUS_PENDING, Visit::STATUS_WAITING],
-            Visit::STATUS_ACTIVE,
-            'check-in',
-            ['check_in_time' => now()],
-        );
+        $visit = \Illuminate\Support\Facades\DB::transaction(function () use ($visit) {
+            $visit = app(VisitStatusService::class)->transition(
+                $visit,
+                [Visit::STATUS_PENDING, Visit::STATUS_WAITING],
+                Visit::STATUS_ACTIVE,
+                'check-in',
+                ['check_in_time' => now()],
+            );
 
-        \App\Jobs\SendWhatsAppNotification::dispatch($visit->id, 'accepted')->afterResponse();
+            if ($visit->source === Visit::SOURCE_GATE && $visit->statusHistory()->where('action', 'gate-review-required')->exists()) {
+                \App\Models\GateLog::create([
+                    'visit_id' => $visit->id,
+                    'direction' => \App\Models\GateLog::DIRECTION_IN,
+                    'token' => $visit->qr_code_token,
+                ]);
+            }
+
+            return $visit;
+        });
+
+        $kind = $visit->source === Visit::SOURCE_GATE && $visit->statusHistory()->where('action', 'gate-review-required')->exists()
+            ? 'checkout-barcode' : 'accepted';
+        \App\Jobs\SendWhatsAppNotification::dispatch($visit->id, $kind)->afterResponse();
 
         return $this->actionResponse($request, $visit, 'check-in', 'Kunjungan berhasil diverifikasi (Check-in).');
     }

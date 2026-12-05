@@ -16,6 +16,10 @@ class SecurityHeaders
         /** @var Response $response */
         $response = $next($request);
 
+        if ($request->isMethod('GET') && $request->is('dashboard/latest')) {
+            $response->headers->set('Cache-Control', 'private, no-store');
+        }
+
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('X-Frame-Options', 'DENY');
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');

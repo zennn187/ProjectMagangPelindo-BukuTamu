@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Employee;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -66,10 +67,24 @@ class EmployeeController extends Controller
             'department' => ['required', 'string', 'max:255'],
             'position' => ['required', 'string', 'max:255'],
             'phone_number' => ['nullable', 'string', 'max:255'],
-            'is_active' => ['nullable', 'boolean'],
+            'is_active' => ['sometimes', 'boolean'],
+        ], [
+            'required' => 'Kolom :attribute wajib diisi.',
+            'string' => 'Kolom :attribute harus berupa teks.',
+            'max.string' => 'Kolom :attribute maksimal :max karakter.',
+            'is_active.boolean' => 'Pilih status pegawai yang valid.',
+        ], [
+            'name' => 'nama',
+            'department' => 'divisi',
+            'position' => 'jabatan',
+            'phone_number' => 'nomor telepon',
         ]);
 
-        Employee::create($data + ['is_active' => $request->boolean('is_active', true)]);
+        try {
+            Employee::create($data + ['is_active' => true]);
+        } catch (QueryException) {
+            return back()->withInput()->with('error', 'Data pegawai gagal ditambahkan.');
+        }
 
         return redirect()->route('admin.employees.index')->with('success', 'Data pegawai berhasil ditambahkan.');
     }
@@ -96,12 +111,32 @@ class EmployeeController extends Controller
             'department' => ['required', 'string', 'max:255'],
             'position' => ['required', 'string', 'max:255'],
             'phone_number' => ['nullable', 'string', 'max:255'],
-            'is_active' => ['nullable', 'boolean'],
+            'is_active' => ['sometimes', 'boolean'],
+        ], [
+            'required' => 'Kolom :attribute wajib diisi.',
+            'string' => 'Kolom :attribute harus berupa teks.',
+            'max.string' => 'Kolom :attribute maksimal :max karakter.',
+            'is_active.boolean' => 'Pilih status pegawai yang valid.',
+        ], [
+            'name' => 'nama',
+            'department' => 'divisi',
+            'position' => 'jabatan',
+            'phone_number' => 'nomor telepon',
         ]);
 
-        $employee->update($data + ['is_active' => $request->boolean('is_active', true)]);
+        try {
+            if (! $employee->update($data)) {
+                return back()->withInput()->with('error', 'Data atau status pegawai gagal diperbarui.');
+            }
+        } catch (QueryException) {
+            return back()->withInput()->with('error', 'Data atau status pegawai gagal diperbarui.');
+        }
 
-        return redirect()->route('admin.employees.index')->with('success', 'Data pegawai diperbarui.');
+        $message = $employee->wasChanged('is_active')
+            ? ($employee->is_active ? 'Pegawai berhasil diaktifkan kembali.' : 'Pegawai berhasil ditandai nonaktif atau cuti.')
+            : 'Data pegawai berhasil diperbarui.';
+
+        return redirect()->route('admin.employees.index')->with('success', $message);
     }
 
     /**
@@ -111,7 +146,13 @@ class EmployeeController extends Controller
     {
         Gate::authorize('is-admin');
 
-        $employee->delete();
+        try {
+            if (! $employee->delete()) {
+                return back()->with('error', 'Pegawai gagal dihapus. Data mungkin masih terhubung dengan catatan lain.');
+            }
+        } catch (QueryException) {
+            return back()->with('error', 'Pegawai gagal dihapus. Data mungkin masih terhubung dengan catatan lain.');
+        }
 
         return redirect()->route('admin.employees.index')->with('success', 'Pegawai dihapus.');
     }

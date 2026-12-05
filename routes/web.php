@@ -29,6 +29,7 @@ Route::get('/gate/pass/{token}', [GateController::class, 'pass'])->name('gate.pa
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard', [VisitController::class, 'index'])->name('dashboard');
     Route::get('/dashboard/latest', [VisitController::class, 'latest'])->name('dashboard.latest');
+    Route::get('/antrean', [VisitController::class, 'queue'])->name('visits.queue');
     Route::get('/visits/{visit}/photo', [VisitController::class, 'photo'])->name('visits.photo');
 
     Route::get('/gate/scanner', [GateController::class, 'scanner'])->name('gate.scanner');

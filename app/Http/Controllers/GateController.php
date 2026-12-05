@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreGateVisitRequest;
+use App\Models\Blacklist;
 use App\Models\GateLog;
 use App\Models\Visit;
+use App\Services\BlacklistAlerts;
 use App\Services\PhotoService;
 use App\Services\VisitStatusService;
 use App\Support\PhoneHelper;
@@ -54,7 +56,9 @@ class GateController extends Controller
             }
         }
 
-        $visit = DB::transaction(function () use ($data, $photoData) {
+        $blacklistHit = Blacklist::matches(Blacklist::names(), $data['visitor_name'], $data['visitor_institution']);
+
+        $visit = DB::transaction(function () use ($data, $photoData, $blacklistHit) {
             $visit = Visit::create([
                 'visitor_name' => $data['visitor_name'],
                 'visitor_phone' => $data['visitor_phone'],
@@ -63,8 +67,8 @@ class GateController extends Controller
                 'photo_path' => null,
                 'qr_code_token' => Str::random(32),
                 'checkout_token' => Str::random(32),
-                'status' => Visit::STATUS_ACTIVE,
-                'check_in_time' => now(),
+                'status' => $blacklistHit ? Visit::STATUS_PENDING : Visit::STATUS_ACTIVE,
+                'check_in_time' => $blacklistHit ? null : now(),
                 'source' => Visit::SOURCE_GATE,
                 'identity_number' => $data['identity_number'],
                 'plate_number' => null,
@@ -75,22 +79,31 @@ class GateController extends Controller
                 $visit->photo()->create($photoData);
             }
 
-            app(VisitStatusService::class)->recordInitial($visit, 'gate-registration');
+            app(VisitStatusService::class)->recordInitial($visit, $blacklistHit ? 'gate-review-required' : 'gate-registration');
 
-            GateLog::create([
-                'visit_id' => $visit->id,
-                'direction' => GateLog::DIRECTION_IN,
-                'token' => $visit->qr_code_token,
-            ]);
+            if (! $blacklistHit) {
+                GateLog::create([
+                    'visit_id' => $visit->id,
+                    'direction' => GateLog::DIRECTION_IN,
+                    'token' => $visit->qr_code_token,
+                ]);
+            }
 
             return $visit;
         });
 
-        \App\Jobs\SendWhatsAppNotification::dispatch($visit->id, 'checkout-barcode')->afterResponse();
+        if ($blacklistHit) {
+            BlacklistAlerts::record();
+        }
+
+        if (! $blacklistHit) {
+            \App\Jobs\SendWhatsAppNotification::dispatch($visit->id, 'checkout-barcode')->afterResponse();
+        }
 
         return response()->json([
-            'message' => 'Pendaftaran berhasil. Barcode checkout sedang dikirim ke WhatsApp Anda ('.PhoneHelper::mask($visit->visitor_phone).'). Tunjukkan barcode tersebut saat keluar.',
-            'check_in_time' => $visit->check_in_time->format('H:i'),
+            'message' => $blacklistHit ? 'Pendaftaran diterima dan memerlukan pemeriksaan. Silakan hubungi petugas Gate.' : 'Pendaftaran berhasil. Barcode checkout sedang dikirim ke WhatsApp Anda ('.PhoneHelper::mask($visit->visitor_phone).'). Tunjukkan barcode tersebut saat keluar.',
+            'notice' => $blacklistHit ? 'Silakan lapor ke petugas Gate untuk pemeriksaan sebelum melanjutkan.' : null,
+            'check_in_time' => $visit->check_in_time?->format('H:i'),
         ]);
     }
 
@@ -127,15 +140,7 @@ class GateController extends Controller
         $recentActivities = collect();
         $activityCount = 0;
 
-        // Kartu testing: ambil 1 kunjungan gate terakhir yang punya checkout_token,
-        // supaya petugas bisa test scan kamera tanpa buka DB/tinker.
-        // Tahan DB-mati: kalau DB belum siap (mis. Vercel tanpa DB online),
-        // tampilkan scanner tanpa kartu testing, bukan HTTP 500.
         try {
-            $latestTestVisit = Visit::whereNotNull('checkout_token')
-                ->orderByDesc('id')
-                ->first();
-
             $activitiesQuery = GateLog::with('visit')
                 ->whereDate('created_at', $activityDay);
             $activityCount = (clone $activitiesQuery)->count();
@@ -147,8 +152,6 @@ class GateController extends Controller
         } catch (\Throwable $e) {
             return view('gate.scanner', [
                 'glassQrSvg' => $glassQrSvg,
-                'latestTestVisit' => null,
-                'latestTestQrSvg' => null,
                 'dbDown' => true,
                 'recentActivities' => $recentActivities,
                 'activityCount' => $activityCount,
@@ -158,22 +161,8 @@ class GateController extends Controller
             ]);
         }
 
-        $latestTestQrSvg = null;
-        if ($latestTestVisit && $latestTestVisit->checkout_token) {
-            try {
-                $latestTestQrSvg = \SimpleSoftwareIO\QrCode\Facades\QrCode::size(140)
-                    ->color(9, 26, 58)
-                    ->generate($latestTestVisit->checkout_token);
-            } catch (\Throwable $e) {
-                $qrError = true;
-                report($e);
-            }
-        }
-
         return view('gate.scanner', compact(
             'glassQrSvg',
-            'latestTestVisit',
-            'latestTestQrSvg',
             'recentActivities',
             'activityCount',
             'activityDay',
@@ -321,6 +310,14 @@ class GateController extends Controller
      */
     protected function processEntry(Visit $visit, string $code): JsonResponse
     {
+        if (in_array($visit->status, [Visit::STATUS_PENDING, Visit::STATUS_WAITING], true)
+            && $visit->statusHistory()->where('action', 'gate-review-required')->exists()) {
+            return response()->json([
+                'status' => 'error',
+                'title' => 'Pemeriksaan diperlukan',
+                'message' => 'Kunjungan memerlukan pemeriksaan dan persetujuan petugas sebelum masuk.',
+            ], 422);
+        }
         if ($visit->status === Visit::STATUS_ACTIVE) {
             return response()->json([
                 'status' => 'warning',

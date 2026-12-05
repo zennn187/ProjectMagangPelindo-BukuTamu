@@ -8,6 +8,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Form Kedatangan Tamu – Pelindo Regional 1 Dumai</title>
     @include('partials.pwa-head')
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
     <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700&display=swap" rel="stylesheet">
     <style>
@@ -492,6 +493,7 @@
                 <div class="ok-ring">✓</div>
                 <h2>Pendaftaran Berhasil</h2>
                 <p id="result-text"></p>
+                <p id="result-notice" role="status" hidden></p>
                 <button type="button" class="again" onclick="resetForm()">Daftarkan Tamu Lain</button>
             </div>
         </div>
@@ -660,6 +662,14 @@
                 document.getElementById('form-wrap').style.display  = 'none';
                 document.querySelector('.card-foot').style.display   = 'none';
                 document.getElementById('result-text').textContent   = data.message;
+                const notice = document.getElementById('result-notice');
+                notice.textContent = data.notice || '';
+                notice.hidden = !data.notice;
+                window.BukuTamuToast?.show({
+                    title: data.notice ? 'Perlu pemeriksaan petugas' : 'Pendaftaran berhasil',
+                    description: data.notice || data.message,
+                    variant: data.notice ? 'warning' : 'success',
+                });
                 document.getElementById('result').classList.add('show');
                 setStep(true);
                 document.getElementById('step-2').classList.remove('active');
@@ -697,5 +707,6 @@
             window.scrollTo({ top: 0, behavior });
         }
     </script>
+    <div id="toast-container" class="toast-container"></div>
 </body>
 </html>

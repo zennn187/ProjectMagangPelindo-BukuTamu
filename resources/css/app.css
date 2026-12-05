@@ -199,6 +199,35 @@ html.lenis body {
     transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
+.detail-modal-body {
+    max-height: calc(100vh - 3.25rem);
+    max-height: min(90dvh, calc(100dvh - 3.25rem));
+}
+
+#detail-actions .detail-action-button {
+    @apply h-full min-h-11 whitespace-normal px-2 text-center leading-tight focus-visible:ring-2 focus-visible:ring-bank-blue active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:transform-none;
+}
+
+.glass-modal-close {
+    position: absolute;
+    top: -0.75rem;
+    right: -0.75rem;
+    z-index: 10;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    background: rgba(30, 41, 59, 0.52);
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+}
+
+.photo-modal-frame {
+    max-height: calc(100vh - 2rem);
+}
+
+.photo-modal-frame img {
+    max-height: calc(100vh - 3rem);
+}
+
 .toast-glass {
     border-color: rgba(255, 255, 255, 0.2) !important;
     background: rgba(9, 26, 58, 0.92) !important;
@@ -208,9 +237,62 @@ html.lenis body {
     -webkit-backdrop-filter: blur(16px);
 }
 
+/* Match the red-500 / red-300 accent of the shared danger dialog. */
+.toast-glass.toast-tone-danger {
+    @apply !border-red-500/60 !bg-red-950 !text-red-50;
+}
+
+.toast-tone-danger .toast-icon-danger {
+    @apply bg-red-500/15 text-red-300;
+}
+
+.toast-glass.toast-tone-danger.toast-theme-light {
+    @apply !bg-red-50 !text-red-950;
+}
+
+.toast-glass.toast-tone-danger .opacity-80 {
+    @apply !text-red-100;
+}
+
+.toast-glass.toast-tone-danger.toast-theme-light .opacity-80,
+.toast-glass.toast-tone-danger.toast-theme-light .toast-icon-danger {
+    @apply !text-red-800;
+}
+
 .toast-tone-success { border-color: rgba(52, 211, 153, 0.5) !important; }
 .toast-tone-error { border-color: rgba(248, 113, 113, 0.55) !important; }
 .toast-tone-warning { border-color: rgba(251, 191, 36, 0.55) !important; }
+
+.toast-loading-icon {
+    color: inherit;
+}
+
+.attachment-download[data-state="processing"] [data-attachment-title] {
+    animation: attachment-title-pulse 1.6s ease-in-out infinite;
+}
+
+.attachment-progress-fill {
+    width: 35%;
+    animation: attachment-progress-slide 1.2s ease-in-out infinite;
+}
+
+.attachment-progress[data-determinate="true"] .attachment-progress-fill {
+    animation: none;
+}
+
+.attachment-download[data-state="done"] .attachment-progress-fill {
+    width: 100%;
+    animation: none;
+}
+
+@keyframes attachment-title-pulse {
+    50% { opacity: 0.55; }
+}
+
+@keyframes attachment-progress-slide {
+    from { transform: translateX(-120%); }
+    to { transform: translateX(300%); }
+}
 
 .toast-glass .opacity-80 {
     color: rgba(241, 245, 249, 0.86) !important;
@@ -293,6 +375,23 @@ html[data-theme="dark"] .operator-shell .operator-sidebar,
 html[data-theme="dark"] .operator-shell .operator-mobile-header {
     background-color: var(--operator-surface) !important;
     border-color: var(--operator-border) !important;
+}
+
+.operator-mobile-backdrop {
+    background-color: rgba(15, 23, 42, 0.35);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+}
+
+html[data-theme="dark"] .operator-shell .operator-mobile-backdrop {
+    background-color: rgba(2, 6, 23, 0.6);
+}
+
+@media (max-width: 639px) {
+    .glass-modal-close {
+        top: -0.6rem;
+        right: -0.6rem;
+    }
 }
 
 html[data-theme="dark"] .operator-shell .operator-main {

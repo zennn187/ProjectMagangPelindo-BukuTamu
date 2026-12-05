@@ -40,6 +40,10 @@ class GateReportController extends Controller
         ];
 
         // Average visit duration for the selected day (in minutes) — cached aggregate query.
+        $durationInMinutes = $base->getModel()->getConnection()->getDriverName() === 'sqlite'
+            ? "CAST((strftime('%s', check_out_time) - strftime('%s', check_in_time)) / 60 AS INTEGER)"
+            : 'TIMESTAMPDIFF(MINUTE, check_in_time, check_out_time)';
+
         $avgMinutes = Cache::remember(
             'gate.avg.'.md5($selectedDay.'|'.$search),
             120,
@@ -47,7 +51,7 @@ class GateReportController extends Controller
                 ->where('status', Visit::STATUS_COMPLETED)
                 ->whereNotNull('check_in_time')
                 ->whereNotNull('check_out_time')
-                ->selectRaw('AVG(TIMESTAMPDIFF(MINUTE, check_in_time, check_out_time)) as avg_min')
+                ->selectRaw("AVG({$durationInMinutes}) as avg_min")
                 ->value('avg_min')
         );
 

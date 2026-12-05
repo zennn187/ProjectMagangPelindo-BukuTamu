@@ -18,8 +18,9 @@
         <input type="text" name="phone_number" value="{{ old('phone_number', $employee->phone_number ?? '') }}" maxlength="255" class="soft-field">
     </div>
     <label class="flex items-center gap-2 text-sm text-bank-navy">
+        <input type="hidden" name="is_active" value="0">
         <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $employee->is_active ?? true)) class="rounded border-bank-light text-bank-blue focus:ring-bank-blue/20">
-        Aktif (tampil di kiosk)
+        Aktif (tampil di Kiosk). Kosongkan jika nonaktif atau sedang cuti.
     </label>
     <div class="flex gap-3 pt-2">
         <button type="submit" class="inline-flex items-center gap-2 rounded-xl bg-bank-blue px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-bank-blue/25 hover:bg-indigo-700 active:scale-95 transition-all duration-200">

@@ -11,6 +11,11 @@
 
 @section('content')
     @php
+        $blacklistNames = auth()->user()->isAdmin() ? \App\Models\Blacklist::names() : [];
+    @endphp
+    <template id="blacklist-badge-template"><x-blacklist-badge /></template>
+    <template id="gate-review-badge-template"><x-gate-review-badge /></template>
+    @php
         $statusLabel = [
             'pending' => 'Belum Verifikasi',
             'waiting' => 'Disuruh Menunggu',
@@ -39,22 +44,39 @@
     @endphp
 
     <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
-        <p class="text-sm text-bank-gray">Pantau tamu secara real-time dan lakukan verifikasi.</p>
+        <p class="text-sm text-slate-600">Pantau tamu secara real-time dan lakukan verifikasi.</p>
     </div>
     <div id="operator-connection-status" class="mb-5 hidden rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950" role="status" aria-live="polite"></div>
 
     <div class="grid grid-cols-2 md:grid-cols-3 2xl:grid-cols-5 gap-4 sm:gap-5 mb-6">
         @foreach($cards as $card)
             <div class="bg-white rounded-3xl p-5 shadow-sm ring-1 ring-bank-light/70 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
-                <div class="flex items-center justify-center h-11 w-11 rounded-full bg-slate-100 text-slate-600 text-lg">{{ $card['icon'] }}</div>
-                <p class="mt-4 text-sm font-medium text-bank-gray truncate">{{ $card['label'] }}</p>
+                <div class="flex items-center justify-center h-11 w-11 rounded-full bg-slate-100 text-slate-600" aria-hidden="true">
+                    @switch($card['status'])
+                        @case('pending')
+                            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2"/></svg>
+                            @break
+                        @case('waiting')
+                            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M10 9v6m4-6v6"/></svg>
+                            @break
+                        @case('active')
+                            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.118a7.5 7.5 0 0115 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.5-1.632z"/></svg>
+                            @break
+                        @case('completed')
+                            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            @break
+                        @default
+                            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    @endswitch
+                </div>
+                <p class="mt-4 text-sm font-medium text-slate-600 truncate">{{ $card['label'] }}</p>
                 <p id="status-count-{{ $card['status'] }}" class="mt-1 text-2xl font-bold text-bank-navy">{{ $card['value'] }}</p>
             </div>
         @endforeach
     </div>
 
-    <div class="grid lg:grid-cols-3 gap-4 sm:gap-5 mb-6">
-        <div class="lg:col-span-2">
+    <div class="grid min-w-0 lg:grid-cols-3 gap-4 sm:gap-5 mb-6">
+        <div class="min-w-0 lg:col-span-2">
             <x-visit-particle-chart
                 :data="$monthly"
                 :active-week="$chartWeek"
@@ -62,7 +84,7 @@
             />
         </div>
 
-        <div class="bg-white rounded-3xl p-5 sm:p-6">
+        <div class="min-w-0 rounded-3xl border border-bank-light/70 bg-white p-5 shadow-sm sm:p-6">
             <div class="flex items-center justify-between mb-4">
                 <h2 class="font-semibold text-bank-navy">Kunjungan Terbaru</h2>
             </div>
@@ -74,128 +96,37 @@
                         </div>
                         <div class="min-w-0 flex-1">
                             <p class="text-sm font-medium text-bank-navy truncate">{{ $visit->visitor_name }}</p>
-                            <p class="text-xs text-bank-gray truncate">ke {{ $visit->employee->name ?? '—' }}</p>
+                            <p class="text-xs text-bank-navy truncate">ke {{ $visit->employee->name ?? '—' }}</p>
                         </div>
                         <div class="text-right shrink-0">
-                            <p class="text-xs text-bank-gray">{{ $visit->created_at->format('H:i') }}</p>
+                            <p class="text-xs text-bank-navy">{{ $visit->created_at->format('H:i') }}</p>
                             <span class="inline-block h-2 w-2 rounded-full mt-1 bg-slate-400"></span>
                         </div>
                     </li>
                 @empty
-                    <li class="text-sm text-bank-gray py-6 text-center">Belum ada kunjungan.</li>
+                    <li class="text-sm text-bank-navy py-6 text-center">Belum ada kunjungan.</li>
                 @endforelse
             </ul>
         </div>
     </div>
 
-    <section id="open-visits" class="mb-6 overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-bank-light/70" aria-labelledby="open-visits-heading">
-        <div class="flex flex-wrap items-start justify-between gap-3 px-5 py-5 sm:px-6">
-            <div>
-                <h2 id="open-visits-heading" class="font-semibold text-bank-navy">Antrean Buku Tamu Belum Selesai</h2>
-                <p class="mt-1 text-xs text-bank-gray">Semua tanggal · tetap tercatat sampai kunjungan selesai atau ditolak.</p>
-            </div>
-            <span class="text-sm font-semibold text-bank-navy">
-                <span id="open-visit-total" data-count="{{ $openVisitCounts['total'] }}">{{ number_format($openVisitCounts['total']) }}</span>
-                belum selesai
-            </span>
-        </div>
-
-        <div class="grid grid-cols-3 gap-2 px-5 pb-4 sm:gap-3 sm:px-6">
-            @foreach([
-                'pending' => 'Belum direspons',
-                'waiting' => 'Menunggu',
-                'active' => 'Sedang di dalam',
-            ] as $status => $label)
-                <div class="rounded-xl bg-bank-bg px-3 py-2.5">
-                    <p class="text-[11px] leading-4 text-bank-gray">{{ $label }}</p>
-                    <p class="mt-1 text-lg font-semibold leading-5 text-bank-navy" data-open-status-count="{{ $status }}" data-count="{{ $openVisitCounts[$status] }}">
-                        {{ number_format($openVisitCounts[$status]) }}
-                    </p>
-                </div>
-            @endforeach
-        </div>
-
-        <ul id="open-visit-list" class="divide-y divide-bank-light">
-            @forelse($openVisits as $openVisit)
-                @php
-                    $openPhotoUrl = ($openVisit->photo_exists || ($openVisit->photo_path && Storage::disk('public')->exists($openVisit->photo_path)))
-                        ? route('visits.photo', ['visit' => $openVisit], false)
-                        : '';
-                @endphp
-                <li
-                    class="flex flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-6"
-                    data-open-visit-id="{{ $openVisit->id }}"
-                    data-open-status="{{ $openVisit->status }}"
-                >
-                    <div class="min-w-0 flex-1">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <p class="truncate text-sm font-semibold text-bank-navy">{{ $openVisit->visitor_name }}</p>
-                            <span class="open-visit-status rounded-full bg-bank-bg px-2.5 py-1 text-[11px] font-medium text-bank-navy" data-open-status-label>
-                                {{ $openVisitStatusLabel[$openVisit->status] ?? $openVisit->status }}
-                            </span>
-                        </div>
-                        <p class="mt-1 truncate text-xs text-bank-gray">
-                            {{ $openVisit->visitor_institution ?: 'Instansi tidak dicantumkan' }}
-                            · ke {{ $openVisit->employee->name ?? '—' }}
-                        </p>
-                        <p class="mt-1 text-xs text-bank-gray">
-                            Masuk {{ $openVisit->created_at->format('d M Y, H:i') }}
-                            · {{ $openVisit->purpose }}
-                        </p>
-                    </div>
-                    <button
-                        type="button"
-                        data-visit-id="{{ $openVisit->id }}"
-                        data-visitor-name="{{ $openVisit->visitor_name }}"
-                        data-visitor-institution="{{ $openVisit->visitor_institution }}"
-                        data-visitor-phone="{{ $openVisit->visitor_phone }}"
-                        data-purpose="{{ $openVisit->purpose }}"
-                        data-status="{{ $openVisit->status }}"
-                        data-employee-name="{{ $openVisit->employee->name ?? '—' }}"
-                        data-visit-type="{{ $openVisit->visit_type }}"
-                        data-photo-url="{{ $openPhotoUrl }}"
-                        class="detail-visit-btn inline-flex min-h-10 items-center justify-center rounded-xl bg-bank-blue px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bank-blue"
-                    >Detail &amp; proses</button>
-                </li>
-            @empty
-                @if($openVisits->total() === 0)
-                    <li class="px-5 py-8 text-center text-sm text-bank-gray sm:px-6" id="open-visit-empty">
-                        Semua kunjungan sudah selesai atau ditolak.
-                    </li>
-                @endif
-            @endforelse
-        </ul>
-
-        @if($openVisits->isEmpty() && $openVisits->total() > 0)
-            <p class="px-5 py-8 text-center text-sm text-bank-gray sm:px-6" id="open-visit-empty">
-                Tidak ada antrean pada halaman ini. Gunakan navigasi halaman untuk melihat antrean lain.
-            </p>
-        @endif
-
-        @if($openVisits->hasPages())
-            <div class="border-t border-bank-light px-5 py-3 sm:px-6">
-                {{ $openVisits->links('components.pagination.bubble') }}
-            </div>
-        @endif
-    </section>
-
     <div class="bg-white rounded-3xl overflow-hidden shadow-sm ring-1 ring-bank-light/70">
         <div class="px-5 sm:px-6 py-5 flex flex-wrap items-center justify-between gap-3">
             <h2 class="font-semibold text-bank-navy">Daftar Kunjungan</h2>
-            <span class="text-xs text-bank-gray"><span id="visit-total">{{ $visits->total() }}</span> total</span>
+            <span class="text-xs text-bank-navy"><span id="visit-total">{{ $visits->total() }}</span> total</span>
         </div>
 
         <div class="px-5 sm:px-6 pb-5">
             <form method="GET" action="{{ route('dashboard') }}" class="flex flex-col lg:flex-row gap-3 items-stretch lg:items-end">
                 <div class="flex-1">
-                    <label for="dashboard-search" class="block text-xs font-medium uppercase tracking-wide text-bank-gray mb-1">Cari</label>
+                    <label for="dashboard-search" class="block text-xs font-medium uppercase tracking-wide text-bank-navy mb-1">Cari</label>
                     <div class="relative">
-                        <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-bank-gray" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z"/></svg>
+                        <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-bank-navy" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z"/></svg>
                         <input id="dashboard-search" type="text" name="search" value="{{ $search }}" placeholder="Cari nama, instansi, atau pegawai..." class="soft-search pl-9">
                     </div>
                 </div>
                 <div class="w-full lg:w-56">
-                    <label for="dashboard-day" class="block text-xs font-medium uppercase tracking-wide text-bank-gray mb-1">Tanggal</label>
+                    <label for="dashboard-day" class="block text-xs font-medium uppercase tracking-wide text-bank-navy mb-1">Tanggal</label>
                     <input id="dashboard-day" type="date" name="day" value="{{ $selectedDay }}" class="soft-date">
                 </div>
                 <div class="flex gap-2">
@@ -207,7 +138,8 @@
 
         <div class="overflow-x-auto">
             <table class="min-w-full divide-y divide-bank-light text-sm">
-                <thead class="bg-bank-bg text-left text-xs uppercase text-bank-gray">
+                <caption class="sr-only">Daftar kunjungan tamu pada tanggal yang dipilih</caption>
+                <thead id="visit-table-header" @if($visits->isEmpty()) hidden @endif class="bg-bank-bg text-left text-xs uppercase text-slate-600">
                     <tr>
                         <th scope="col" class="px-4 py-3 w-12">No</th>
                         <th scope="col" class="px-4 sm:px-5 py-3">Tamu</th>
@@ -225,9 +157,11 @@
                             <td class="px-4 py-3 text-bank-navy text-center font-medium">{{ $visits->firstItem() + $index }}</td>
                             <td class="px-4 sm:px-5 py-3">
                                 <div class="font-medium text-bank-navy">{{ $visit->visitor_name }}</div>
-                                <div class="text-xs text-bank-gray">{{ $visit->visitor_institution }}</div>
-                                <div class="text-xs text-bank-gray/80">{{ $visit->visitor_phone }}</div>
-                                <div class="text-xs text-bank-gray mt-1">ke: <span class="font-medium">{{ $visit->employee->name ?? '—' }}</span></div>
+                                <div class="text-xs text-bank-navy">{{ $visit->visitor_institution }}</div>
+                                @if (\App\Models\Blacklist::matches($blacklistNames, $visit->visitor_name, $visit->visitor_institution)) <x-blacklist-badge /> @endif
+                                @if ($visit->status === \App\Models\Visit::STATUS_PENDING && $visit->gate_review_exists) <x-gate-review-badge /> @endif
+                                <div class="text-xs text-bank-navy">{{ $visit->visitor_phone }}</div>
+                                <div class="text-xs text-bank-navy mt-1">ke: <span class="font-medium">{{ $visit->employee->name ?? '—' }}</span></div>
                             </td>
                             <td class="px-4 py-3">
                                 @php
@@ -240,13 +174,13 @@
                                         <img src="{{ $photoUrl }}" alt="Foto tamu" loading="lazy" decoding="async" class="h-full w-full object-cover">
                                     </button>
                                 @else
-                                    <div class="flex h-12 w-12 items-center justify-center rounded-lg border border-dashed border-bank-light bg-bank-bg text-bank-gray text-xs">Foto</div>
+                                    <div class="flex h-12 w-12 items-center justify-center rounded-lg border border-dashed border-bank-light bg-bank-bg text-bank-navy text-xs">Foto</div>
                                 @endif
                             </td>
                             <td class="px-4 py-3 text-bank-navy">
                                 <div>{{ $typeLabel[$visit->visit_type] ?? 'Kunjungan' }}</div>
                                 @if($visit->visit_type === 'deliver')
-                                    <div class="text-[11px] text-bank-gray mt-0.5">{{ $prefLabel[$visit->delivery_pref] ?? '' }}</div>
+                                    <div class="text-[11px] text-bank-navy mt-0.5">{{ $prefLabel[$visit->delivery_pref] ?? '' }}</div>
                                     @if($visit->delivery_pref === 'leave' && $visit->received_by_name)
                                         <div class="text-[11px] text-emerald-600 font-medium mt-0.5">Diterima oleh: {{ $visit->received_by_name }}</div>
                                     @endif
@@ -269,6 +203,8 @@
                                         data-visit-id="{{ $visit->id }}"
                                         data-visitor-name="{{ $visit->visitor_name }}"
                                         data-visitor-institution="{{ $visit->visitor_institution }}"
+                                        data-blacklist-match="{{ \App\Models\Blacklist::matches($blacklistNames, $visit->visitor_name, $visit->visitor_institution) ? 1 : 0 }}"
+                                        data-gate-review-required="{{ $visit->status === \App\Models\Visit::STATUS_PENDING && $visit->gate_review_exists ? 1 : 0 }}"
                                         data-visitor-phone="{{ $visit->visitor_phone }}"
                                         data-purpose="{{ $visit->purpose }}"
                                         data-status="{{ $visit->status }}"
@@ -286,7 +222,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="px-5 py-10 text-center text-bank-gray">Belum ada tamu pada tanggal yang dipilih.</td>
+                            <td colspan="8" class="px-5 py-10 text-center text-bank-navy">Belum ada tamu pada tanggal yang dipilih.</td>
                         </tr>
                     @endforelse
                 </tbody>
@@ -300,73 +236,85 @@
         @endif
     </div>
 
-    <div id="photo-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4 backdrop-blur-md">
+    <div id="photo-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-950/75 p-4 backdrop-blur-md" role="dialog" aria-modal="true" aria-label="Pratinjau foto tamu">
         <div class="photo-modal-card relative w-full max-w-4xl rounded-[24px] border border-white/20 bg-white/10 p-2 shadow-[0_30px_90px_rgba(2,6,23,0.55)] backdrop-blur-xl">
-            <button type="button" class="glass-modal-close inline-flex h-10 w-10 items-center justify-center rounded-full text-xl font-light text-white transition hover:scale-105 focus:outline-none focus:ring-4 focus:ring-white/30" id="close-photo-modal" aria-label="Tutup foto">✕</button>
+            <button type="button" class="glass-modal-close inline-flex h-10 w-10 items-center justify-center rounded-full text-xl font-light text-white transition hover:scale-105 focus:outline-none focus:ring-4 focus:ring-white/30" id="close-photo-modal" aria-label="Tutup foto">&times;</button>
             <div class="photo-modal-frame overflow-hidden rounded-[18px] border border-white/25 bg-slate-950/30 p-1 shadow-inner">
                 <img id="photo-modal-image" src="" alt="Foto tamu besar" class="block max-h-[78vh] w-full rounded-[14px] object-contain bg-slate-100">
             </div>
         </div>
     </div>
 
-    <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4 backdrop-blur-md">
-        <div class="detail-modal-card relative w-full max-w-xl rounded-2xl border border-slate-200 bg-white shadow-[0_24px_70px_rgba(2,6,23,0.35)]">
-            <button type="button" class="detail-modal-close inline-flex h-9 w-9 items-center justify-center rounded-full text-xl leading-none text-white transition hover:scale-105 focus:outline-none focus:ring-4 focus:ring-white/30" id="close-detail-modal" aria-label="Tutup detail tamu">✕</button>
-            <div class="detail-modal-body overflow-y-auto rounded-2xl">
-                <div class="detail-modal-grid grid overflow-hidden rounded-2xl">
-                <div class="bg-gradient-to-br from-bank-navy to-slate-700 p-4">
-                    <div class="detail-modal-photo flex h-32 items-center justify-center overflow-hidden rounded-xl border border-white/20 bg-white/10 shadow-inner">
-                        <img id="detail-modal-image" src="" alt="Foto tamu detail" class="hidden h-full w-full object-cover">
-                        <span id="detail-modal-placeholder" class="text-center text-xs font-medium uppercase tracking-[0.16em] text-white/60">Foto<br>tamu</span>
-                    </div>
-                    <p class="mt-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-white/60">Data kunjungan</p>
-                    <p id="detail-visit-type" class="mt-1 text-sm font-medium text-white">—</p>
-                </div>
+    <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-3 backdrop-blur-md sm:p-6" role="dialog" aria-modal="true" aria-labelledby="detail-visitor-name">
+        <div class="detail-modal-card relative w-full max-w-2xl overflow-hidden rounded-2xl border border-bank-light bg-white shadow-xl">
+            <button type="button" class="detail-modal-close absolute right-3 top-3 z-10 inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/40 bg-slate-950/45 text-white transition hover:bg-slate-950/65 focus:outline-none focus-visible:ring-2 focus-visible:ring-white" id="close-detail-modal" aria-label="Tutup detail tamu">
+                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+            <div class="detail-modal-body overflow-y-auto overscroll-contain">
+                <div class="detail-modal-grid">
+                    <div class="flex items-center gap-3 bg-bank-navy p-3 pr-16 sm:gap-5 sm:p-4 sm:pr-16">
+                        <div class="detail-modal-photo relative flex h-24 w-20 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-slate-950/40 sm:h-28 sm:w-36">
+                            <button id="detail-modal-photo-trigger" type="button" class="absolute inset-0 hidden cursor-zoom-in focus:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-white" aria-label="Perbesar foto tamu">
+                                <img id="detail-modal-image" src="" alt="Foto tamu detail" title="Klik untuk perbesar foto" class="h-full w-full object-contain object-center">
+                            </button>
+                            <span id="detail-modal-placeholder" class="flex flex-col items-center gap-1 px-1 text-center text-xs font-medium text-white/80">
+                                <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4-4a2 2 0 012.828 0L14 15m-1-1l1.172-1.172a2 2 0 012.828 0L20 16M5 20h14a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v14a1 1 0 001 1z"/><circle cx="8.5" cy="8.5" r="1.5"/></svg>
+                                Foto belum tersedia
+                            </span>
 
-                <div class="min-w-0 p-4 sm:p-5">
-                    <div class="border-b border-bank-light pb-4 pr-8">
-                        <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-bank-blue">Detail Tamu</p>
-                        <h3 id="detail-visitor-name" class="mt-1 text-xl font-bold tracking-tight text-bank-navy">—</h3>
-                        <p id="detail-employee" class="mt-1 text-sm text-bank-gray">Bertemu dengan —</p>
-                    </div>
-
-                    <div class="mt-4 grid gap-x-5 gap-y-3 sm:grid-cols-2">
-                        <div>
-                            <p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-bank-gray">Instansi</p>
-                            <p id="detail-institution" class="mt-1 text-sm font-medium text-bank-navy">—</p>
                         </div>
-                        <div>
-                            <p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-bank-gray">Telepon</p>
-                            <p id="detail-phone" class="mt-1 text-sm font-medium text-bank-navy">—</p>
-                        </div>
-                        <div class="sm:col-span-2">
-                            <p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-bank-gray">Keperluan</p>
-                            <p id="detail-purpose" class="mt-1 text-sm leading-5 text-bank-navy">—</p>
-                        </div>
-                        <div class="sm:col-span-2">
-                            <p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-bank-gray">Status saat ini</p>
-                            <p id="detail-status" class="mt-1 inline-flex rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">—</p>
+                        <div class="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2 [overflow-wrap:anywhere]">
+                            <div>
+                                <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/60">Data kunjungan</p>
+                                <p id="detail-visit-type" class="mt-1 text-sm font-semibold text-white">—</p>
+                            </div>
+                            <span id="detail-status" class="inline-flex max-w-full rounded-full border border-white/30 bg-white/10 px-2.5 py-1 text-xs font-semibold text-white">—</span>
                         </div>
                     </div>
 
-                    <div id="detail-actions" class="mt-4 grid grid-cols-3 items-stretch gap-2 border-t border-bank-light pt-3">
+                    <div class="min-w-0 p-4 [overflow-wrap:anywhere] sm:p-5">
+                        <div class="border-b border-bank-light pb-3">
+                            <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-bank-blue">Detail tamu</p>
+                            <h3 id="detail-visitor-name" class="mt-1 break-words text-xl font-bold tracking-tight text-bank-navy">—</h3>
+                            <p id="detail-employee" class="mt-1 text-sm text-bank-navy">Bertemu dengan —</p>
+                        </div>
+
+                        <dl class="mt-3 grid gap-2 sm:grid-cols-2">
+                            <div class="min-w-0 rounded-lg border border-bank-light bg-bank-bg p-3">
+                                <dt class="text-[10px] font-semibold uppercase tracking-[0.14em] text-bank-navy">Instansi</dt>
+                                <dd id="detail-institution" class="mt-1 break-words text-sm font-semibold text-bank-navy">—</dd>
+                                <dd id="detail-blacklist" hidden><x-blacklist-badge /></dd>
+                                <dd id="detail-gate-review" hidden><x-gate-review-badge /></dd>
+                            </div>
+                            <div class="min-w-0 rounded-lg border border-bank-light bg-bank-bg p-3">
+                                <dt class="text-[10px] font-semibold uppercase tracking-[0.14em] text-bank-navy">Telepon</dt>
+                                <dd id="detail-phone" class="mt-1 break-words text-sm font-semibold text-bank-navy">—</dd>
+                            </div>
+                            <div class="min-w-0 rounded-lg border border-bank-light bg-bank-bg border-l-2 p-3 sm:col-span-2">
+                                <dt class="text-[10px] font-semibold uppercase tracking-[0.14em] text-bank-navy">Keperluan</dt>
+                                <dd id="detail-purpose" class="mt-1 whitespace-pre-line break-words text-sm leading-5 text-bank-navy">—</dd>
+                            </div>
+                        </dl>
+
+                        <div id="detail-actions" class="mt-3 grid grid-cols-3 items-stretch gap-2 border-t border-bank-light pt-3">
                         <form id="detail-check-in-form" method="POST" action="" class="hidden" data-async-action="true">
                             @csrf
-                            <button type="submit" class="flex min-h-10 w-full items-center justify-center rounded-lg bg-bank-blue px-2 py-2.5 text-xs font-bold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-indigo-700 hover:shadow-md sm:text-sm">Check-in</button>
+                            <button type="submit" class="detail-action-button flex min-h-10 w-full items-center justify-center rounded-lg bg-bank-blue px-2 py-2.5 text-xs font-bold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-indigo-700 hover:shadow-md sm:text-sm">Check-in</button>
                         </form>
                         <form id="detail-wait-form" method="POST" action="" class="hidden" data-async-action="true" data-confirm="Minta tamu menunggu karena orang yang dituju tidak ada atau sedang cuti?" data-confirm-title="Suruh menunggu" data-confirm-action="Ya, lanjutkan" data-confirm-variant="warning">
                             @csrf
-                            <button type="submit" class="flex min-h-10 w-full items-center justify-center rounded-lg bg-orange-500 px-2 py-2.5 text-xs font-bold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-orange-600 hover:shadow-md sm:text-sm">Suruh Tunggu</button>
+                            <button type="submit" class="detail-action-button flex min-h-10 w-full items-center justify-center rounded-lg bg-orange-500 px-2 py-2.5 text-xs font-bold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-orange-600 hover:shadow-md sm:text-sm">Suruh Tunggu</button>
                         </form>
                         <form id="detail-reject-form" method="POST" action="" class="hidden" data-async-action="true" data-confirm="Tolak kunjungan ini? Status tamu akan berubah menjadi ditolak." data-confirm-title="Tolak kunjungan" data-confirm-action="Ya, tolak" data-confirm-variant="danger">
                             @csrf
-                            <button type="submit" class="flex min-h-10 w-full items-center justify-center rounded-lg border border-red-200 bg-red-50 px-2 py-2.5 text-xs font-bold text-red-600 shadow-sm transition hover:-translate-y-0.5 hover:bg-red-100 hover:shadow-md sm:text-sm">Tolak</button>
+                            <button type="submit" class="detail-action-button flex min-h-10 w-full items-center justify-center rounded-lg border border-red-200 bg-red-50 px-2 py-2.5 text-xs font-bold text-red-600 shadow-sm transition hover:-translate-y-0.5 hover:bg-red-100 hover:shadow-md sm:text-sm">Tolak</button>
                         </form>
                         <form id="detail-check-out-form" method="POST" action="" class="hidden" data-async-action="true" data-confirm="Lakukan check-out untuk tamu ini?" data-confirm-title="Check-out" data-confirm-action="Ya, check-out" data-confirm-variant="success">
                             @csrf
-                            <button type="submit" class="flex min-h-10 w-full items-center justify-center rounded-lg bg-emerald-600 px-2 py-2.5 text-xs font-bold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-emerald-700 hover:shadow-md sm:text-sm">Check-out</button>
+                            <button type="submit" class="detail-action-button flex min-h-10 w-full items-center justify-center rounded-lg bg-emerald-600 px-2 py-2.5 text-xs font-bold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-emerald-700 hover:shadow-md sm:text-sm">Check-out</button>
                         </form>
-                        <span id="detail-no-actions" class="col-span-3 hidden text-xs text-bank-gray">Tidak ada aksi untuk status ini.</span>
+                        <span id="detail-no-actions" class="col-span-3 hidden text-xs text-bank-navy">Tidak ada aksi untuk status ini.</span>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -375,84 +323,6 @@
 
     @push('styles')
         <style>
-            .detail-modal-card {
-                margin: 0.75rem;
-            }
-
-            .detail-modal-body {
-                max-height: calc(100vh - 2rem);
-            }
-
-            .detail-modal-photo {
-                min-height: 8rem;
-                max-height: 8rem;
-            }
-
-            .detail-modal-grid {
-                grid-template-columns: 110px minmax(0, 1fr);
-            }
-
-            .detail-modal-close {
-                position: absolute;
-                top: -0.75rem;
-                right: -0.75rem;
-                z-index: 10;
-                border: 1px solid rgba(255, 255, 255, 0.45);
-                background: rgba(30, 41, 59, 0.52);
-                box-shadow: 0 12px 30px rgba(15, 23, 42, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.18);
-                -webkit-backdrop-filter: blur(14px);
-                backdrop-filter: blur(14px);
-            }
-
-            .glass-modal-close {
-                position: absolute;
-                top: -0.75rem;
-                right: -0.75rem;
-                z-index: 10;
-                border: 1px solid rgba(255, 255, 255, 0.45);
-                background: rgba(30, 41, 59, 0.52);
-                box-shadow: 0 12px 30px rgba(15, 23, 42, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.18);
-                -webkit-backdrop-filter: blur(14px);
-                backdrop-filter: blur(14px);
-            }
-
-            .photo-modal-frame {
-                max-height: calc(100vh - 2rem);
-            }
-
-            .photo-modal-frame img {
-                max-height: calc(100vh - 3rem);
-            }
-
-            @media (max-width: 639px) {
-                .detail-modal-card {
-                    margin: 0.5rem;
-                }
-
-                .detail-modal-body {
-                    max-height: calc(100vh - 1.5rem);
-                }
-
-                .detail-modal-grid {
-                    grid-template-columns: 1fr;
-                }
-
-                .detail-modal-photo {
-                    min-height: 6rem;
-                    max-height: 6rem;
-                }
-
-                .detail-modal-close {
-                    top: -0.6rem;
-                    right: -0.6rem;
-                }
-
-                .glass-modal-close {
-                    top: -0.6rem;
-                    right: -0.6rem;
-                }
-            }
-
             .visit-row-new {
                 background: rgba(16, 185, 129, 0.08);
                 box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.2);
@@ -535,6 +405,7 @@
                 const modalImage = document.getElementById('photo-modal-image');
                 const detailModal = document.getElementById('detail-modal');
                 const detailModalImage = document.getElementById('detail-modal-image');
+                const detailModalPhotoTrigger = document.getElementById('detail-modal-photo-trigger');
                 const detailModalPlaceholder = document.getElementById('detail-modal-placeholder');
                 const detailVisitorName = document.getElementById('detail-visitor-name');
                 const detailInstitution = document.getElementById('detail-institution');
@@ -554,9 +425,43 @@
                 const latestVisitsMap = new Map();
                 const actionToast = @json(session('visit_action'));
                 const lastVisitStates = new Map();
+                let previousModalOverflow = null;
                 let lastVisitIds = [];
                 let hasLoadedVisits = false;
                 let actionToastShown = false;
+                const syncModalScroll = () => {
+                    const hasOpenModal = !modal.classList.contains('hidden') || !detailModal.classList.contains('hidden');
+                    if (hasOpenModal && previousModalOverflow === null) {
+                        previousModalOverflow = {
+                            body: document.body.style.overflow,
+                            root: document.documentElement.style.overflow,
+                        };
+                        document.body.style.overflow = 'hidden';
+                        document.documentElement.style.overflow = 'hidden';
+                    } else if (!hasOpenModal && previousModalOverflow !== null) {
+                        document.body.style.overflow = previousModalOverflow.body;
+                        document.documentElement.style.overflow = previousModalOverflow.root;
+                        previousModalOverflow = null;
+                    }
+                };
+                const showPhotoModal = (src) => {
+                    if (!src) return;
+                    modalImage.src = src;
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                    syncModalScroll();
+                };
+                const hidePhotoModal = () => {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                    modalImage.src = '';
+                    syncModalScroll();
+                };
+                const hideDetailModal = () => {
+                    detailModal.classList.add('hidden');
+                    detailModal.classList.remove('flex');
+                    syncModalScroll();
+                };
                 const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (character) => ({
                     '&': '&amp;',
                     '<': '&lt;',
@@ -583,11 +488,14 @@
                     detailModal.dataset.visitId = String(visit.id);
                     detailModal.dataset.visitStatus = visit.status || '';
                     const photo = visit.photo_url || '';
-                    detailModalImage.src = photo;
-                    detailModalImage.classList.toggle('hidden', !photo);
+                    if (photo) detailModalImage.src = photo;
+                    else detailModalImage.removeAttribute('src');
+                    detailModalPhotoTrigger.classList.toggle('hidden', !photo);
                     detailModalPlaceholder.classList.toggle('hidden', Boolean(photo));
                     detailVisitorName.textContent = visit.visitor_name || '—';
                     detailInstitution.textContent = visit.visitor_institution || '—';
+                    document.getElementById('detail-blacklist').hidden = !visit.blacklist_match;
+                    document.getElementById('detail-gate-review').hidden = !visit.gate_review_required;
                     detailPhone.textContent = visit.visitor_phone || '—';
                     detailPurpose.textContent = visit.purpose || '—';
                     detailStatus.textContent = statusLabel[visit.status] || visit.status || '—';
@@ -623,6 +531,7 @@
 
                     detailModal.classList.remove('hidden');
                     detailModal.classList.add('flex');
+                    syncModalScroll();
                 };
 
                 const showToast = (titleText, messageText, visitId = null, photoUrl = '') => {
@@ -654,9 +563,7 @@
                             }
 
                             if (photoUrl) {
-                                modalImage.src = photoUrl;
-                                modal.classList.remove('hidden');
-                                modal.classList.add('flex');
+                                showPhotoModal(photoUrl);
                             }
                         };
                     }
@@ -763,7 +670,7 @@
                         if (!empty || !list.contains(empty)) {
                             empty = document.createElement('li');
                             empty.id = 'open-visit-empty';
-                            empty.className = 'px-5 py-8 text-center text-sm text-bank-gray sm:px-6';
+                            empty.className = 'px-5 py-8 text-center text-sm text-bank-navy sm:px-6';
                             list.appendChild(empty);
                         }
 
@@ -789,10 +696,10 @@
                 const renderVisitRow = (visit, index) => {
                     const photoCell = visit.photo_url
                         ? `<button type="button" data-photo="${escapeHtml(visit.photo_url)}" class="photo-preview inline-flex h-12 w-12 items-center justify-center overflow-hidden rounded-lg border border-bank-light bg-bank-light/30 shadow-sm hover:shadow-md transition" aria-label="Lihat foto tamu"><img src="${escapeHtml(visit.photo_url)}" alt="Foto tamu" loading="lazy" decoding="async" class="h-full w-full object-cover"></button>`
-                        : `<div class="flex h-12 w-12 items-center justify-center rounded-lg border border-dashed border-bank-light bg-bank-bg text-bank-gray text-xs">Foto</div>`;
+                        : `<div class="flex h-12 w-12 items-center justify-center rounded-lg border border-dashed border-bank-light bg-bank-bg text-bank-navy text-xs">Foto</div>`;
 
                     const typeCell = visit.visit_type === 'deliver'
-                        ? `<div>${typeLabel[visit.visit_type] ?? 'Kunjungan'}</div><div class="text-[11px] text-bank-gray mt-0.5">${prefLabel[visit.delivery_pref] ?? ''}</div>${visit.received_by_name ? '<div class="text-[11px] text-emerald-600 font-medium mt-0.5">Diterima oleh: ' + escapeHtml(visit.received_by_name) + '</div>' : ''}`
+                        ? `<div>${typeLabel[visit.visit_type] ?? 'Kunjungan'}</div><div class="text-[11px] text-bank-navy mt-0.5">${prefLabel[visit.delivery_pref] ?? ''}</div>${visit.received_by_name ? '<div class="text-[11px] text-emerald-600 font-medium mt-0.5">Diterima oleh: ' + escapeHtml(visit.received_by_name) + '</div>' : ''}`
                         : `<div>${typeLabel[visit.visit_type] ?? 'Kunjungan'}</div>`;
 
                     const statusBadge = `<span class="inline-flex rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">${statusLabel[visit.status] ?? visit.status}</span>`;
@@ -808,9 +715,11 @@
                             <td class="px-4 py-3 text-bank-navy text-center font-medium">${index}</td>
                             <td class="px-4 sm:px-5 py-3">
                                 <div class="font-medium text-bank-navy">${escapeHtml(visit.visitor_name)}</div>
-                                <div class="text-xs text-bank-gray">${escapeHtml(visit.visitor_institution)}</div>
-                                <div class="text-xs text-bank-gray/80">${escapeHtml(visit.visitor_phone)}</div>
-                                <div class="text-xs text-bank-gray mt-1">ke: <span class="font-medium">${escapeHtml(visit.employee_name)}</span></div>
+                                <div class="text-xs text-bank-navy">${escapeHtml(visit.visitor_institution)}</div>
+                                ${visit.blacklist_match ? document.getElementById('blacklist-badge-template').innerHTML : ''}
+                                ${visit.gate_review_required ? document.getElementById('gate-review-badge-template').innerHTML : ''}
+                                <div class="text-xs text-bank-navy">${escapeHtml(visit.visitor_phone)}</div>
+                                <div class="text-xs text-bank-navy mt-1">ke: <span class="font-medium">${escapeHtml(visit.employee_name)}</span></div>
                             </td>
                             <td class="px-4 py-3">${photoCell}</td>
                             <td class="px-4 py-3 text-bank-navy">${typeCell}</td>
@@ -833,13 +742,16 @@
                 document.addEventListener('click', (event) => {
                     if (!(event.target instanceof Element)) return;
 
+                    if (event.target.closest('#detail-modal-photo-trigger') && detailModalImage?.getAttribute('src')) {
+                        showPhotoModal(detailModalImage.src);
+                        return;
+                    }
+
                     const photoButton = event.target.closest('.photo-preview');
                     if (photoButton && tableBody?.contains(photoButton)) {
                         const src = photoButton.dataset.photo;
                         if (!src) return;
-                        modalImage.src = src;
-                        modal.classList.remove('hidden');
-                        modal.classList.add('flex');
+                        showPhotoModal(src);
                         return;
                     }
 
@@ -853,6 +765,8 @@
                         id: visitId,
                         visitor_name: detailButton.dataset.visitorName,
                         visitor_institution: detailButton.dataset.visitorInstitution,
+                        blacklist_match: detailButton.dataset.blacklistMatch === '1',
+                        gate_review_required: detailButton.dataset.gateReviewRequired === '1',
                         visitor_phone: detailButton.dataset.visitorPhone,
                         purpose: detailButton.dataset.purpose,
                         status: detailButton.dataset.status,
@@ -917,8 +831,7 @@
                         }
 
                         if (detailModal && !detailModal.classList.contains('hidden')) {
-                            detailModal.classList.add('hidden');
-                            detailModal.classList.remove('flex');
+                            hideDetailModal();
                         }
 
                         if (window.BukuTamuToast) {
@@ -985,6 +898,14 @@
                         }
 
                         const data = await response.json();
+                        if (data.blacklist_alerts > 0) {
+                            window.BukuTamuToast?.show({
+                                title: 'Peringatan daftar hitam',
+                                description: `${data.blacklist_alerts} pendaftaran kunjungan cocok dengan daftar hitam. Periksa daftar kunjungan.`,
+                                variant: 'danger',
+                                duration: 6500,
+                            });
+                        }
                         if (!data.visits || !tableBody) return;
                         document.getElementById('operator-connection-status')?.classList.add('hidden');
 
@@ -1012,7 +933,10 @@
                             lastVisitStates.set(String(visit.id), visit.status);
                         });
 
-                        tableBody.innerHTML = data.visits.map((visit, index) => renderVisitRow(visit, index + 1)).join('');
+                        document.getElementById('visit-table-header').hidden = data.visits.length === 0;
+                        tableBody.innerHTML = data.visits.length
+                            ? data.visits.map((visit, index) => renderVisitRow(visit, index + 1)).join('')
+                            : '<tr><td colspan="8" class="px-5 py-10 text-center text-bank-navy">Belum ada tamu pada tanggal yang dipilih.</td></tr>';
                         showActionToast();
 
                         if (hasLoadedVisits && newVisits.length > 0) {
@@ -1056,26 +980,26 @@
                     }
                 };
 
-                const hideModal = () => {
-                    modal.classList.add('hidden');
-                    modal.classList.remove('flex');
-                    modalImage.src = '';
-                };
-
-                closeButton.addEventListener('click', hideModal);
-                closeDetailButton.addEventListener('click', function () {
-                    detailModal.classList.add('hidden');
-                    detailModal.classList.remove('flex');
-                });
+                closeButton.addEventListener('click', hidePhotoModal);
+                closeDetailButton.addEventListener('click', hideDetailModal);
                 modal.addEventListener('click', function (event) {
                     if (event.target === modal) {
-                        hideModal();
+                        hidePhotoModal();
                     }
                 });
                 detailModal.addEventListener('click', function (event) {
                     if (event.target === detailModal) {
-                        detailModal.classList.add('hidden');
-                        detailModal.classList.remove('flex');
+                        hideDetailModal();
+                    }
+                });
+                document.addEventListener('keydown', function (event) {
+                    if (event.key !== 'Escape') return;
+                    if (!modal.classList.contains('hidden')) {
+                        hidePhotoModal();
+                        event.preventDefault();
+                    } else if (!detailModal.classList.contains('hidden')) {
+                        hideDetailModal();
+                        event.preventDefault();
                     }
                 });
 

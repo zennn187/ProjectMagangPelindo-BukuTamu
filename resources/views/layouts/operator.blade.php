@@ -24,25 +24,90 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         @stack('styles')
     </head>
-    <body class="operator-shell font-sans antialiased text-bank-navy min-h-screen relative" x-data="{
-        open: false,
-        darkMode: document.documentElement.dataset.theme === 'dark',
-        toggleTheme() {
-            this.darkMode = !this.darkMode;
-            const theme = this.darkMode ? 'dark' : 'light';
-            document.documentElement.dataset.theme = theme;
-            try {
-                localStorage.setItem('bukutamu-theme', theme);
-            } catch (error) {
-                console.warn('Preferensi tema tidak dapat disimpan.', error);
+    <body
+        class="operator-shell font-sans antialiased text-bank-navy min-h-screen relative"
+        x-data="{
+            open: false,
+            isDesktop: window.matchMedia('(min-width: 1280px)').matches,
+            previousOverflow: null,
+            drawerTouchStart: null,
+            drawerSwipeDismissed: false,
+            darkMode: document.documentElement.dataset.theme === 'dark',
+            init() {
+                window.addEventListener('resize', () => {
+                    this.isDesktop = window.matchMedia('(min-width: 1280px)').matches;
+                    if (this.isDesktop && this.open) this.setMobileMenu(false);
+                });
+            },
+            setMobileMenu(isOpen) {
+                if (this.open === isOpen) return;
+                this.open = isOpen;
+                if (isOpen) {
+                    this.previousOverflow = {
+                        body: document.body.style.overflow,
+                        root: document.documentElement.style.overflow,
+                    };
+                    document.body.style.overflow = 'hidden';
+                    document.documentElement.style.overflow = 'hidden';
+                    this.$nextTick(() => this.$refs.firstMenuItem?.focus());
+                    return;
+                }
+                if (this.previousOverflow !== null) {
+                    document.body.style.overflow = this.previousOverflow.body;
+                    document.documentElement.style.overflow = this.previousOverflow.root;
+                    this.previousOverflow = null;
+                }
+                if (!this.isDesktop) this.$nextTick(() => this.$refs.mobileMenuButton?.focus());
+            },
+            startDrawerSwipe(event) {
+                if (!this.open || this.isDesktop || event.touches.length !== 1) return;
+                this.drawerTouchStart = {
+                    x: event.touches[0].clientX,
+                    y: event.touches[0].clientY,
+                };
+            },
+            endDrawerSwipe(event) {
+                if (!this.drawerTouchStart || event.changedTouches.length !== 1) return;
+                const deltaX = event.changedTouches[0].clientX - this.drawerTouchStart.x;
+                const deltaY = event.changedTouches[0].clientY - this.drawerTouchStart.y;
+                this.drawerTouchStart = null;
+                if (deltaX < -64 && Math.abs(deltaX) > Math.abs(deltaY)) {
+                    this.drawerSwipeDismissed = true;
+                    this.setMobileMenu(false);
+                    window.setTimeout(() => this.drawerSwipeDismissed = false, 500);
+                }
+            },
+            trapMenuFocus(event) {
+                if (!this.open || event.key !== 'Tab') return;
+                const focusable = Array.from(this.$refs.mobileDrawer.querySelectorAll('a[href], button:not([disabled])'))
+                    .filter((element) => element.getClientRects().length > 0);
+                if (focusable.length === 0) return;
+                const first = focusable[0];
+                const last = focusable[focusable.length - 1];
+                if (event.shiftKey && document.activeElement === first) {
+                    last.focus();
+                    event.preventDefault();
+                } else if (!event.shiftKey && document.activeElement === last) {
+                    first.focus();
+                    event.preventDefault();
+                }
+            },
+            toggleTheme() {
+                this.darkMode = !this.darkMode;
+                const theme = this.darkMode ? 'dark' : 'light';
+                document.documentElement.dataset.theme = theme;
+                try {
+                    localStorage.setItem('bukutamu-theme', theme);
+                } catch (error) {
+                    console.warn('Preferensi tema tidak dapat disimpan.', error);
+                }
             }
-        }
-    }">
-        <x-splash duration="2" />
+        }"
+        @keydown.escape.window="if (open) setMobileMenu(false)"
+    >
         <div
             data-page-skeleton="dashboard"
-            @if(!request()->routeIs('dashboard')) hidden @endif
-            aria-hidden="{{ request()->routeIs('dashboard') ? 'false' : 'true' }}"
+            @if(!request()->routeIs('dashboard')) hidden aria-hidden="true" @endif
             class="fixed inset-0 z-[120] overflow-y-auto bg-bank-bg text-bank-navy"
             role="status"
             aria-label="Dashboard sedang dimuat"
@@ -71,7 +136,7 @@
             <div class="pointer-events-none fixed inset-0 -z-10 bg-bank-bg"></div>
 
             <div class="operator-mobile-header xl:hidden sticky top-0 z-30 flex items-center gap-3 bg-white border-b border-bank-light text-bank-navy px-4 h-14">
-                <button @click="open = true" class="p-2 -ml-2 rounded-md hover:bg-bank-light" aria-label="Buka menu">
+                <button x-ref="mobileMenuButton" @click="setMobileMenu(true)" class="p-2 -ml-2 rounded-md hover:bg-bank-light" aria-label="Buka menu" aria-controls="operator-mobile-drawer" :aria-expanded="open.toString()">
                     <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></svg>
                 </button>
                 <div class="flex min-w-0 items-center gap-2">
@@ -84,9 +149,12 @@
                 </button>
             </div>
 
-            <div x-show="open" @click="open = false" class="fixed inset-0 z-30 bg-black/40 xl:hidden" x-cloak></div>
+            <div x-show="open" @click="setMobileMenu(false)" x-transition.opacity.duration.300ms class="operator-mobile-backdrop fixed inset-0 z-30 xl:hidden transition-opacity duration-300 motion-reduce:!transition-none" x-cloak></div>
 
-            <aside class="operator-sidebar fixed inset-y-0 left-0 z-40 w-64 bg-white flex flex-col transition-transform duration-200 -translate-x-full xl:translate-x-0" :class="open ? 'translate-x-0' : '-translate-x-full xl:translate-x-0'">
+            <div id="operator-mobile-drawer" x-ref="mobileDrawer" :inert="!open && !isDesktop" :aria-hidden="(!open && !isDesktop).toString()" :role="isDesktop ? 'complementary' : 'dialog'" :aria-modal="!isDesktop && open ? 'true' : null" @keydown.tab="trapMenuFocus($event)" @click.capture="if (drawerSwipeDismissed) { $event.preventDefault(); $event.stopPropagation(); drawerSwipeDismissed = false; }" @touchstart.passive="startDrawerSwipe($event)" @touchend.passive="endDrawerSwipe($event)" aria-label="Menu navigasi" class="operator-sidebar fixed inset-y-0 left-0 z-40 flex w-[clamp(14rem,68vw,19rem)] touch-pan-y flex-col bg-white shadow-2xl transition-transform duration-300 ease-[cubic-bezier(.32,.72,0,1)] motion-reduce:transition-none xl:w-64 xl:shadow-none xl:duration-200 -translate-x-full xl:translate-x-0" :class="open ? 'translate-x-0' : '-translate-x-full xl:translate-x-0'">
+                <div class="pointer-events-none absolute inset-y-0 right-1 z-10 flex w-1 items-center justify-center xl:hidden" aria-hidden="true">
+                    <span class="h-12 w-1 rounded-full bg-bank-gray/35"></span>
+                </div>
                 <div class="relative flex min-h-[104px] shrink-0 items-center gap-3 border-b border-bank-light/70 px-5 py-5">
                     <div class="operator-brand-tile flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white ring-1 ring-bank-light">
                         <img src="{{ asset('images/logo_pelindo_aja.png') }}" alt="Logo Pelindo" class="h-full w-full object-contain p-1">
@@ -95,7 +163,7 @@
                         <p class="text-[15px] font-bold leading-tight text-bank-navy">Buku Tamu</p>
                         <p class="mt-1 text-[11px] leading-4 tracking-wide text-bank-gray">Pelindo Regional 1 Dumai</p>
                     </div>
-                    <button @click="open = false" class="absolute right-3 top-3 rounded-md p-1.5 hover:bg-bank-light xl:hidden" aria-label="Tutup">
+                    <button @click="setMobileMenu(false)" class="absolute right-3 top-3 z-20 inline-flex h-11 w-11 items-center justify-center rounded-md hover:bg-bank-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-bank-blue xl:hidden" aria-label="Tutup menu">
                         <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                     </button>
                 </div>
@@ -104,12 +172,12 @@
                     @php
                         $bankMenu = fn (string $label, bool $active) => 'relative flex items-center py-3 pr-3 text-sm font-medium transition-colors group ' . ($active ? 'text-bank-blue' : 'text-bank-gray hover:text-bank-navy');
                         $bankBar  = fn (bool $active) => 'absolute left-0 top-1 bottom-1 w-1 rounded-r-full ' . ($active ? 'bg-bank-blue' : 'bg-transparent group-hover:bg-bank-light');
-                        $queueActive = request()->routeIs('dashboard') && request()->query('section') === 'antrean';
-                        $dashboardActive = request()->routeIs('dashboard') && ! $queueActive;
+                        $queueActive = request()->routeIs('visits.queue');
+                        $dashboardActive = request()->routeIs('dashboard');
                     @endphp
 
-                    <a href="{{ route('dashboard') }}" class="{{ $bankMenu('Dashboard', $dashboardActive) }}"><span class="{{ $bankBar($dashboardActive) }}"></span><span class="pl-6">Dashboard</span></a>
-                    <a href="{{ route('dashboard', ['section' => 'antrean']) }}#open-visits" class="{{ $bankMenu('Antrean Buku Tamu', $queueActive) }}"><span class="{{ $bankBar($queueActive) }}"></span><span class="pl-6">Antrean Buku Tamu</span></a>
+                    <a x-ref="firstMenuItem" href="{{ route('dashboard') }}" class="{{ $bankMenu('Dashboard', $dashboardActive) }}"><span class="{{ $bankBar($dashboardActive) }}"></span><span class="pl-6">Dashboard</span></a>
+                    <a href="{{ route('visits.queue') }}" class="{{ $bankMenu('Antrean Buku Tamu', $queueActive) }}"><span class="{{ $bankBar($queueActive) }}"></span><span class="pl-6">Antrean Buku Tamu</span></a>
                     <a href="{{ route('gate.scanner') }}" class="{{ $bankMenu('Scan Gate', request()->routeIs('gate.scanner') || request()->routeIs('gate.scan')) }}"><span class="{{ $bankBar(request()->routeIs('gate.scanner') || request()->routeIs('gate.scan')) }}"></span><span class="pl-6">Scan Gate</span></a>
                     <a href="{{ route('gate-reports.index') }}" class="{{ $bankMenu('Antrean Gate', request()->routeIs('gate-reports*')) }}"><span class="{{ $bankBar(request()->routeIs('gate-reports*')) }}"></span><span class="pl-6">Antrean Gate</span></a>
 
@@ -150,7 +218,7 @@
                         </button>
                     </form>
                 </div>
-            </aside>
+            </div>
 
             <main class="operator-main p-4 sm:p-6 2xl:p-8 transition-all xl:ml-64 min-h-screen">
                 @hasSection('page_title')
@@ -160,10 +228,23 @@
                     </div>
                 @endif
 
+                @if (request()->routeIs('admin.employees.*', 'admin.blacklists.*') && $errors->any())
+                    <ul class="mb-4 list-disc rounded-xl border border-bank-red/40 px-8 py-3 text-sm" aria-label="Kesalahan formulir">
+                        @foreach ($errors->all() as $message)
+                            <li>{{ $message }}</li>
+                        @endforeach
+                    </ul>
+                @endif
                 @yield('content')
             </main>
         </div>
-        <div id="toast-container" class="toast-container"></div>
+        <div id="toast-container" class="toast-container"
+            @if (request()->routeIs('admin.employees.*', 'admin.blacklists.*'))
+                data-success="{{ session('success') }}"
+                data-error="{{ session('error') }}"
+                data-invalid="{{ $errors->any() ? 'true' : 'false' }}"
+            @endif
+        ></div>
         @stack('scripts')
     </body>
 </html>

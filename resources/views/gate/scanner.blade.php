@@ -94,34 +94,6 @@
                 </div>
             </div>
 
-            <div class="scanner-testing-card bg-amber-50 rounded-3xl p-5 sm:p-6 shadow-sm ring-1 ring-amber-200">
-                <div class="flex items-center justify-between mb-1">
-                    <h2 class="font-semibold text-bank-navy">Testing Scan</h2>
-                    <span class="scanner-dev-badge rounded-full bg-amber-100 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-amber-700">Dev only</span>
-                </div>
-                <p class="text-xs text-bank-gray mb-4">Barcode checkout terakhir — tampilkan QR ini ke kamera HP lain untuk test. Bukan badge QR kiosk.</p>
-                @if(!empty($dbDown))
-                    <p class="text-xs text-bank-gray">Database belum terhubung — kartu testing aktif lagi setelah DB online.</p>
-                @elseif(isset($latestTestVisit) && $latestTestVisit && isset($latestTestQrSvg) && $latestTestQrSvg)
-                    <div class="flex items-center gap-4">
-                        <div class="shrink-0 rounded-2xl bg-white p-2 ring-1 ring-amber-200">{!! $latestTestQrSvg !!}</div>
-                        <div class="text-xs text-bank-gray leading-relaxed min-w-0">
-                            <p class="font-semibold text-bank-navy truncate">{{ $latestTestVisit->visitor_name }}</p>
-                            <p>Status: <span class="font-semibold {{ $latestTestVisit->checkout_used_at ? 'text-red-600' : 'text-emerald-600' }}">{{ $latestTestVisit->checkout_used_at ? 'Sudah dipakai '.$latestTestVisit->checkout_used_at->format('H:i') : $latestTestVisit->status }}</span></p>
-                            <p>Masuk: {{ $latestTestVisit->check_in_time?->format('d/m H:i') ?? '-' }}</p>
-                            <div class="mt-3 flex flex-wrap gap-2">
-                                <a href="{{ route('gate.pass', $latestTestVisit->checkout_token) }}" target="_blank" class="rounded-lg bg-bank-navy px-3 py-2 text-xs font-semibold text-white hover:bg-bank-blue transition-colors">Lihat barcode terakhir</a>
-                                <button type="button" id="btn-fill-test" data-token="{{ $latestTestVisit->checkout_token }}" class="rounded-lg bg-white px-3 py-2 text-xs font-semibold text-bank-navy ring-1 ring-amber-300 hover:bg-amber-100 transition-colors">Isi ke input manual</button>
-                            </div>
-                        </div>
-                    </div>
-                @elseif(isset($latestTestVisit) && $latestTestVisit && !empty($qrError))
-                    <p class="text-xs text-bank-gray">QR checkout tidak dapat dibuat. Coba kembali setelah Runtime Logs diperiksa.</p>
-                @else
-                    <p class="text-xs text-bank-gray">Belum ada data tamu gate. Daftarkan 1 tamu dulu via <a href="{{ route('gate.form') }}" target="_blank" class="font-semibold text-bank-blue hover:underline">form gate</a>.</p>
-                @endif
-            </div>
-
             <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm ring-1 ring-bank-light/70">
                 <div class="flex items-center justify-between mb-3">
                     <div>
@@ -203,7 +175,7 @@
     <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
     <script>
         const csrf = document.querySelector('meta[name="csrf-token"]').content;
-        let html5QrCode = null, scanning = false, lockUntil = 0, scanInProgress = false;
+        let html5QrCode = null, scanning = false, cameraStarting = false, pageLeaving = false, lockUntil = 0, scanInProgress = false;
         const recentList = document.getElementById('recent-scans');
         const allActivityPanel = document.getElementById('all-activities');
         const allActivityList = document.getElementById('all-activity-list');
@@ -595,13 +567,36 @@
                 return;
             }
             scanInProgress = true;
+            const controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), 10000);
             try {
                 const res = await fetch('{{ route('gate.scan') }}', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' },
                     body: JSON.stringify({ code }),
+                    signal: controller.signal,
                 });
-                const data = await res.json();
+                const data = await res.json().catch(() => ({}));
+                const errors = {
+                    401: ['Sesi berakhir', 'Silakan masuk kembali sebelum melakukan scan.'],
+                    403: ['Akses ditolak', 'Akun ini tidak memiliki izin untuk memproses scan.'],
+                    419: ['Sesi kedaluwarsa', 'Muat ulang halaman sebelum melakukan scan kembali.'],
+                    429: ['Terlalu banyak permintaan', 'Tunggu sebentar sebelum melakukan scan kembali.'],
+                };
+                if (errors[res.status] || res.redirected) {
+                    const [title, message] = errors[res.status] || errors[401];
+                    showResult({ status: 'error', title, message });
+                    return;
+                }
+                if (!res.ok && res.status < 500) {
+                    showResult({
+                        status: data.status || 'error',
+                        title: data.title || 'Scan tidak dapat diproses',
+                        message: data.message || 'Periksa kode dan status kunjungan, lalu coba kembali.',
+                    });
+                    return;
+                }
+                if (res.ok && !data.status) throw new Error('Respons scan tidak valid.');
                 if (res.status >= 500) {
                     updateScannerConnectionStatus(true);
                     showResult({ status: 'error', title: 'Server/database tidak tersedia', message: 'Status scan belum dapat dipastikan. Jangan scan berulang; minta petugas memeriksa riwayat tamu.' });
@@ -627,6 +622,7 @@
                 updateScannerConnectionStatus(navigator.onLine);
                 showResult({ status: 'error', title: 'Koneksi bermasalah', message: 'Status scan belum dapat dipastikan. Jangan scan berulang; minta petugas memeriksa riwayat tamu.' });
             } finally {
+                clearTimeout(timeout);
                 scanInProgress = false;
             }
         }
@@ -678,14 +674,15 @@
         }
 
         async function startCamera(silent = false) {
-            if (scanning) return true;
+            if (scanning || cameraStarting || pageLeaving) return scanning;
+            cameraStarting = true;
             // AudioContext butuh gesture pengguna; siapkan di klik pertama mana pun.
             try {
                 audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
                 if (audioCtx.state === 'suspended') audioCtx.resume();
             } catch (e) {}
-            html5QrCode = new Html5Qrcode('reader', { verbose: false });
             try {
+                html5QrCode = new Html5Qrcode('reader', { verbose: false });
                 await html5QrCode.start(
                     { facingMode: 'environment' },
                     { fps: 10, qrbox: { width: 240, height: 240 } },
@@ -693,12 +690,15 @@
                     () => {}
                 );
                 scanning = true;
+                if (pageLeaving) { await stopCamera(); return false; }
                 document.getElementById('btn-start').classList.add('hidden');
                 document.getElementById('btn-stop').classList.remove('hidden');
                 return true;
             } catch (err) {
                 if (!silent) showResult({ status: 'error', title: 'Kamera gagal dibuka', message: 'Berikan izin kamera atau gunakan input manual di bawah.' });
                 return false;
+            } finally {
+                cameraStarting = false;
             }
         }
 
@@ -715,7 +715,19 @@
         document.getElementById('btn-stop').addEventListener('click', stopCamera);
         updateActivityCount();
         pollActivities();
-        window.setInterval(pollActivities, 10000);
+        let activityTimer = window.setInterval(pollActivities, 10000);
+        window.addEventListener('pagehide', () => {
+            pageLeaving = true;
+            clearInterval(activityTimer);
+            stopCamera();
+        });
+        window.addEventListener('pageshow', (event) => {
+            pageLeaving = false;
+            if (event.persisted) {
+                activityTimer = window.setInterval(pollActivities, 10000);
+                pollActivities();
+            }
+        });
 
         // Auto-start kamera saat halaman dibuka (perlu HTTPS — sudah terpenuhi di Vercel).
         // Kalau browser menolak autoplay tanpa gesture, tombol "Mulai Kamera" tetap tersedia.
@@ -732,17 +744,6 @@
             document.getElementById('manual-code').value = '';
         });
 
-        // Tombol testing: isi token terakhir ke input manual + scroll ke atas.
-        const btnFillTest = document.getElementById('btn-fill-test');
-        if (btnFillTest) {
-            btnFillTest.addEventListener('click', () => {
-                const input = document.getElementById('manual-code');
-                input.value = btnFillTest.dataset.token || '';
-                input.focus();
-                const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-                input.scrollIntoView({ behavior, block: 'center' });
-            });
-        }
     </script>
 
 @endpush
