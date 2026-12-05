@@ -13,6 +13,10 @@
 /.vscode
 /.zed
 /auth.json
+/AKUN.md
+/reports/**/*.docx
+/reports/**/*.pdf
+/public/reports/
 /node_modules
 /public/build
 /public/hot
