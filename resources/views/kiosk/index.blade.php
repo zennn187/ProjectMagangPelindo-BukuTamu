@@ -2,7 +2,7 @@
 <html lang="id">
     <head>
         <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <meta name="csrf-token" content="{{ csrf_token() }}">
         <title>Kiosk: Buku Tamu Pelindo</title>
         <meta name="description" content="Daftarkan kunjungan ke Pelindo Regional 1 Dumai melalui Buku Tamu Digital. Isi data tamu dan dapatkan badge QR untuk proses kunjungan.">
@@ -44,16 +44,36 @@
                     #0f172a;
             }
 
-            [data-theme="dark"] .bg-bank-bg,
+            [data-theme="dark"] .bg-bank-bg {
+                background-color: #0f172a !important;
+            }
+
             [data-theme="dark"] [class~="to-bank-bg"] {
                 --tw-gradient-to: #0f172a var(--tw-gradient-to-position) !important;
-                background-color: #0f172a !important;
             }
 
             [data-theme="dark"] .bg-white,
             [data-theme="dark"] [class~="bg-white/90"],
             [data-theme="dark"] .soft-card {
                 background-color: #1e293b !important;
+            }
+
+            .kiosk-faq {
+                --faq-top: #fff;
+                --faq-bottom: #f5f7fa;
+                --faq-fade: clamp(2rem, 5vw, 3.5rem);
+                background-image: linear-gradient(
+                    to bottom,
+                    var(--faq-top) 0,
+                    transparent var(--faq-fade),
+                    transparent calc(100% - var(--faq-fade)),
+                    var(--faq-bottom) 100%
+                );
+            }
+
+            [data-theme="dark"] .kiosk-faq {
+                --faq-top: #1e293b;
+                --faq-bottom: #0f172a;
             }
 
             [data-theme="dark"] .logo-tile {
@@ -181,21 +201,32 @@
                 animation-delay: 1.2s;
             }
 
-            .hero-hexagon {
+            .hero-pelindo-track {
                 position: absolute;
-                top: 16%;
-                right: 8%;
+                inset: 0;
                 z-index: 1;
-                width: clamp(7rem, 16vw, 12rem);
-                color: rgba(147, 197, 253, 0.2);
-                opacity: 0.7;
-                filter: drop-shadow(0 12px 20px rgba(2, 12, 35, 0.12));
-                animation: hero-hexagon-float 11s ease-in-out infinite;
+                container-type: size;
                 pointer-events: none;
-                will-change: transform;
             }
 
-            .hero-hexagon svg {
+            .hero-pelindo-mark {
+                --mark-width: clamp(5rem, 12vw, 9rem);
+                --edge-gap: 0.75rem;
+                --drift-x: min(0px, calc(var(--mark-width) + 2 * var(--edge-gap) - 100cqw));
+                --drift-y: max(0px, calc(100cqh - var(--mark-width) * 1.11 - 2 * var(--edge-gap)));
+                position: absolute;
+                top: var(--edge-gap);
+                right: var(--edge-gap);
+                width: var(--mark-width);
+                opacity: 0.5;
+                filter: drop-shadow(0 12px 20px rgba(2, 12, 35, 0.12));
+                animation: hero-pelindo-drift 47s linear infinite,
+                           hero-pelindo-bob 29s linear infinite;
+                pointer-events: none;
+                will-change: translate, transform;
+            }
+
+            .hero-pelindo-mark svg {
                 display: block;
                 width: 100%;
                 height: auto;
@@ -423,13 +454,22 @@
                 }
             }
 
-            @keyframes hero-hexagon-float {
-                0%, 100% {
-                    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
-                }
-                50% {
-                    transform: translate3d(-18px, 22px, 0) rotate(8deg) scale(1.04);
-                }
+            @keyframes hero-pelindo-drift {
+                0%, 100% { translate: calc(var(--drift-x) * 0.13) 0; }
+                17% { translate: calc(var(--drift-x) * 0.39) 0; }
+                39% { translate: var(--drift-x) 0; animation-timing-function: ease-out; }
+                56% { translate: calc(var(--drift-x) * 0.78) 0; animation-timing-function: ease-in-out; }
+                68% { translate: calc(var(--drift-x) * 0.86) 0; animation-timing-function: ease-in; }
+                90% { translate: 0 0; animation-timing-function: ease-in-out; }
+            }
+
+            @keyframes hero-pelindo-bob {
+                0%, 100% { transform: translateY(calc(var(--drift-y) * 0.16)) rotate(-2deg) scale(1); }
+                19% { transform: translateY(calc(var(--drift-y) * 0.44)) rotate(2deg) scale(1.02); }
+                34% { transform: translateY(calc(var(--drift-y) * 0.27)) rotate(-1deg) scale(0.99); }
+                61% { transform: translateY(var(--drift-y)) rotate(4deg) scale(0.94); }
+                79% { transform: translateY(calc(var(--drift-y) * 0.62)) rotate(1deg) scale(0.98); }
+                91% { transform: translateY(0) rotate(-3deg) scale(1); animation-timing-function: ease-in-out; }
             }
 
             @keyframes success-modal-in {
@@ -473,6 +513,27 @@
 
 
 
+            @media (min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+                .kiosk-about-photo {
+                    transition: transform 360ms ease, box-shadow 360ms ease;
+                }
+
+                .kiosk-about-photo img {
+                    transition: transform 540ms ease;
+                }
+
+                .kiosk-about-photo:hover {
+                    position: relative;
+                    z-index: 2;
+                    transform: translateY(-4px) scale(1.08);
+                    box-shadow: 0 14px 30px rgba(15, 23, 42, 0.18);
+                }
+
+                .kiosk-about-photo:hover img {
+                    transform: scale(1.035);
+                }
+            }
+
             @media (prefers-reduced-motion: reduce) {
                 html { scroll-behavior: auto; }
                 *, *::before, *::after {
@@ -484,7 +545,7 @@
                     opacity: 1;
                     transform: none;
                 }
-                .hero-hexagon {
+                .hero-pelindo-mark {
                     animation: none;
                 }
                 .success-modal-card,
@@ -496,6 +557,31 @@
             }
 
             /* ===== Floating WhatsApp button ===== */
+            @media (max-width: 639px) {
+                .nav-shell {
+                    top: calc(0.75rem + env(safe-area-inset-top));
+                    left: max(0.5rem, env(safe-area-inset-left));
+                    right: max(0.5rem, env(safe-area-inset-right));
+                    border-radius: 1rem;
+                    gap: 0.5rem;
+                    padding: 0.625rem 0.75rem;
+                }
+
+                .kiosk-hero {
+                    min-height: 100vh;
+                    min-height: 100svh;
+                }
+
+                .kiosk-hero-content {
+                    padding-top: calc(7rem + env(safe-area-inset-top));
+                    padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+                }
+
+                .kiosk-hero-scroll {
+                    bottom: calc(1.25rem + env(safe-area-inset-bottom));
+                }
+            }
+
             .wa-float {
                 position: relative;
                 display: flex;
@@ -618,10 +704,10 @@
         </div>
 
         {{-- ============ NAVBAR (over hero) ============ --}}
-        <header class="relative z-40 h-0">
-            <nav class="floating-glass-nav nav-shell fixed inset-x-0 top-4 mx-auto flex max-w-6xl items-center justify-between gap-3 rounded-2xl px-5 py-3.5">
-                <a href="#" class="flex items-center gap-2.5">
-                    <span class="logo-tile flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl bg-white p-1 ring-1 ring-white/25">
+        <header id="awal" class="relative z-40 h-0">
+            <nav class="floating-glass-nav nav-shell fixed inset-x-0 top-4 mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 rounded-2xl px-5 py-3.5 sm:flex-nowrap">
+                <a href="#" class="flex min-w-0 items-center gap-2 sm:gap-2.5">
+                    <span class="logo-tile flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-1 ring-1 ring-white/25 sm:h-10 sm:w-10">
                         <img src="{{ asset('images/logo_pelindo_aja.png') }}" alt="Logo Pelindo" class="h-full w-full object-contain">
                     </span>
                     <span class="leading-tight text-white">
@@ -629,46 +715,51 @@
                         <span class="block text-[10px] text-white/70">Regional 1 Dumai</span>
                     </span>
                 </a>
-                <nav class="hidden items-center gap-8 text-sm font-medium text-white/75 md:flex">
+                <nav class="hidden items-center gap-8 text-sm font-medium text-white/75 lg:flex">
                     <a href="#layanan" class="transition-colors hover:text-white">Layanan</a>
                     <a href="#tentang" class="transition-colors hover:text-white">Tentang</a>
                     <a href="#faq" class="transition-colors hover:text-white">FAQ</a>
                     <a href="https://pelindo.id/port/pelabuhan-dumai" target="_blank" rel="noopener" class="transition-colors hover:text-white">Website Resmi</a>
                 </nav>
-                <div class="flex shrink-0 items-center gap-2 sm:gap-3">
+                <div class="flex w-full flex-wrap items-center justify-between gap-1 sm:w-auto sm:shrink-0 sm:flex-nowrap sm:gap-3">
                     <button type="button" @click="toggleTheme()" :aria-label="darkMode ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'" :title="darkMode ? 'Mode terang' : 'Mode gelap'" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-white ring-1 ring-white/25 transition-colors hover:bg-white/20">
                         <svg x-show="!darkMode" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
                         <svg x-show="darkMode" x-cloak class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M20.2 15.3A8.5 8.5 0 0 1 8.7 3.8 8.5 8.5 0 1 0 20.2 15.3Z"/></svg>
                     </button>
-                    @auth
-                        <a href="{{ route('dashboard') }}" aria-label="Buka dashboard petugas" class="rounded-xl border border-white/25 bg-white/10 px-2.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-white/20 sm:px-3 sm:text-sm">Dashboard</a>
-                    @else
-                        <a href="{{ route('login') }}" aria-label="Login admin atau petugas" title="Login admin atau petugas" class="rounded-xl border border-white/25 bg-white/10 px-2.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-white/20 sm:px-3 sm:text-sm"><span class="sm:hidden">Admin</span><span class="hidden sm:inline">Login Admin</span></a>
-                    @endauth
-                    <a href="#formulir" @click.prevent="openForm()" class="nav-btn rounded-xl bg-bank-blue px-4 py-2 text-sm font-semibold text-white shadow-[0_10px_26px_rgba(29,78,216,0.32)] transition-colors hover:bg-indigo-700">Isi Formulir</a>
+                    <div class="flex items-center gap-1 sm:gap-3">
+                        <a href="#formulir" @click.prevent="openForm()" class="whitespace-nowrap rounded-xl border border-white/25 bg-white/10 px-2.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:px-4 sm:text-sm">Form Tamu</a>
+                        <a href="{{ route('gate.form') }}" class="whitespace-nowrap rounded-xl border border-white/25 bg-white/10 px-2.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:px-4 sm:text-sm">Form Gate</a>
+                        @auth
+                            <a href="{{ route('dashboard') }}" aria-label="Buka dashboard petugas" class="nav-btn rounded-xl bg-bank-blue px-2.5 py-2 text-xs font-semibold text-white shadow-[0_10px_26px_rgba(29,78,216,0.32)] transition-colors hover:bg-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:px-4 sm:text-sm">Dashboard</a>
+                        @else
+                            <a href="{{ route('login') }}" aria-label="Login admin atau petugas" title="Login admin atau petugas" class="rounded-xl border border-white/25 bg-white/10 px-2.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-white/20 sm:px-3 sm:text-sm"><span class="sm:hidden">Admin</span><span class="hidden sm:inline">Login Admin</span></a>
+                        @endauth
+                    </div>
                 </div>
             </nav>
         </header>
 
         {{-- ============ HERO (foto + overlay navy, ala Brainwave) ============ --}}
-        <section class="relative flex min-h-[92vh] items-center justify-center overflow-hidden bg-bank-navy">
+        <section class="kiosk-hero relative flex min-h-screen items-center justify-center overflow-hidden bg-bank-navy">
             <span class="hero-orb one"></span>
             <span class="hero-orb two"></span>
-            <div class="hero-hexagon" aria-hidden="true">
-                <svg viewBox="0 0 128 128" role="presentation">
-                    <polygon points="64 128 8.574 96 8.574 32 64 0 119.426 32 119.426 96" fill="currentColor" />
-                </svg>
+            <div class="hero-pelindo-track" aria-hidden="true">
+                <div class="hero-pelindo-mark">
+                    <svg viewBox="174 147 693 766" role="presentation" focusable="false">
+                        <image href="{{ asset('images/logo-pelindo-aja-rmbg.webp') }}" width="1024" height="1024" />
+                    </svg>
+                </div>
             </div>
-            {{-- Ganti gambar: simpan foto Anda sebagai public/images/landing/hero.jpg --}}
-            <img src="{{ asset('images/landing/hero.jpg') }}" alt="Pelabuhan Dumai" fetchpriority="high" decoding="async" class="absolute inset-0 h-full w-full object-cover opacity-40" onerror="this.remove()">
-            <div class="absolute inset-0 bg-gradient-to-b from-bank-navy/75 via-bank-navy/55 to-bank-bg"></div>
+            {{-- Ganti gambar: simpan foto Anda sebagai public/images/landing/hero.webp --}}
+            <img src="{{ asset('images/landing/hero.webp') }}" alt="Pelabuhan Dumai" fetchpriority="high" decoding="async" class="absolute inset-0 h-full w-full object-cover opacity-80" onerror="this.remove()">
+            <div class="absolute inset-0 bg-gradient-to-b from-bank-navy/75 via-bank-navy/55 via-40% to-bank-bg"></div>
 
-            <div class="relative z-10 mx-auto max-w-3xl px-5 pb-24 pt-28 text-center">
+            <div class="kiosk-hero-content relative z-10 mx-auto max-w-3xl px-5 pb-24 pt-28 text-center">
                 <div class="reveal mb-6 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-xs text-white/80 ring-1 ring-white/20">
                     Kantor PT. Pelindo Regional 1 Dumai: Buku Tamu Digital
                 </div>
                 <h1 class="reveal text-4xl font-bold leading-tight tracking-tight text-white sm:text-5xl">Selamat Datang di<br class="hidden sm:block"> Pelabuhan Dumai</h1>
-                <p class="reveal mx-auto mt-4 max-w-xl text-sm leading-relaxed text-white/70 sm:text-base">
+                <p class="reveal mx-auto mt-4 max-w-xl text-justify text-sm leading-relaxed text-white/70 sm:text-base" style="text-align-last: center;">
                     PT. Pelindo (Persero) Regional 1 Dumai melayani kegiatan kepelabuhanan, logistik, dan industri di wilayah Dumai, Riau.
                     Daftarkan kunjungan Anda secara digital. Resepsionis kami siap memverifikasi kehadiran Anda.
                 </p>
@@ -690,13 +781,13 @@
                 </div>
             </div>
 
-            <a href="#statistik" aria-label="Gulir ke bawah" class="absolute bottom-6 left-1/2 z-10 flex h-10 w-10 -translate-x-1/2 items-center justify-center rounded-full bg-white/10 text-white ring-1 ring-white/30 transition-colors hover:bg-white/20">
+            <a href="#statistik" aria-label="Gulir ke bawah" class="kiosk-hero-scroll absolute bottom-6 left-1/2 z-10 flex h-10 w-10 -translate-x-1/2 items-center justify-center rounded-full bg-white/10 text-white ring-1 ring-white/30 transition-colors hover:bg-white/20">
                 <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
             </a>
         </section>
 
         {{-- ============ STATISTIK SINGKAT (strip ala Brainwave) ============ --}}
-        <section id="statistik" class="border-b border-bank-light bg-white/90">
+        <section id="statistik" class="border-b border-bank-light bg-bank-bg">
             <div class="mx-auto grid max-w-5xl grid-cols-2 gap-4 px-5 py-10 text-center sm:gap-5 md:grid-cols-4 md:py-12">
                 <div class="reveal soft-card rounded-2xl p-4">
                     <p class="text-2xl font-bold text-bank-navy sm:text-3xl">1971</p>
@@ -726,10 +817,10 @@
                 </p>
 
                 <div class="mt-10 grid gap-6 sm:grid-cols-3">
-                    {{-- Ganti gambar: simpan foto Anda sebagai public/images/landing/service-1.jpg --}}
+                    {{-- Ganti gambar: simpan foto Anda sebagai public/images/landing/service-1.webp --}}
                     <div class="reveal soft-card overflow-hidden rounded-2xl">
                         <div class="service-media">
-                            <img src="{{ asset('images/landing/service-1.jpg') }}" alt="Terminal Peti Kemas" loading="lazy" decoding="async" class="h-56 w-full bg-bank-light object-cover sm:h-72" onerror="this.remove()">
+                            <img src="{{ asset('images/landing/service-1.webp') }}" alt="Terminal Peti Kemas" loading="lazy" decoding="async" class="h-56 w-full bg-bank-light object-cover sm:h-72" onerror="this.remove()">
                             <span class="service-icon" aria-hidden="true">
                                 <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="m4 7 8-4 8 4m-16 0 8 4 8-4M4 7v10l8 4 8-4V7m-8 4v10" /></svg>
                             </span>
@@ -739,10 +830,10 @@
                             <p class="mt-1 text-xs text-bank-gray">Terminal kontainer untuk ekspor-impor wilayah Riau dan sekitarnya.</p>
                         </div>
                     </div>
-                    {{-- Ganti gambar: simpan foto Anda sebagai public/images/landing/service-2.jpg --}}
+                    {{-- Ganti gambar: simpan foto Anda sebagai public/images/landing/service-2.webp --}}
                     <div class="reveal soft-card overflow-hidden rounded-2xl" style="transition-delay: 120ms;">
                         <div class="service-media">
-                            <img src="{{ asset('images/landing/service-2.jpg') }}" alt="Curah Cair dan CPO" loading="lazy" decoding="async" class="h-56 w-full bg-bank-light object-cover sm:h-72" onerror="this.remove()">
+                            <img src="{{ asset('images/landing/service-2.webp') }}" alt="Curah Cair dan CPO" loading="lazy" decoding="async" class="h-56 w-full bg-bank-light object-cover sm:h-72" onerror="this.remove()">
                             <span class="service-icon" aria-hidden="true">
                                 <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3.5c3.2 3.7 5 6.5 5 9.2a5 5 0 0 1-10 0c0-2.7 1.8-5.5 5-9.2Z" /></svg>
                             </span>
@@ -752,17 +843,17 @@
                             <p class="mt-1 text-xs text-bank-gray">Terminal curah cair dan fasilitas penyangga minyak sawit untuk ekspor.</p>
                         </div>
                     </div>
-                    {{-- Ganti gambar: simpan foto Anda sebagai public/images/landing/service-3.jpg --}}
+                    {{-- Ganti gambar: simpan foto Anda sebagai public/images/landing/service-3.webp --}}
                     <div class="reveal soft-card overflow-hidden rounded-2xl" style="transition-delay: 240ms;">
                         <div class="service-media">
-                            <img src="{{ asset('images/landing/service-3.jpg') }}" alt="Penumpang dan Feri Dumai Malaka" loading="lazy" decoding="async" class="h-56 w-full bg-bank-light object-cover sm:h-72" onerror="this.remove()">
+                            <img src="{{ asset('images/landing/service-3.webp') }}" alt="Terminal Penumpang Pelabuhan Dumai" loading="lazy" decoding="async" class="h-56 w-full bg-bank-light object-cover sm:h-72" onerror="this.remove()">
                             <span class="service-icon" aria-hidden="true">
                                 <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5h18M5 16.5l1.5-5h8l3 5M8 11.5l2-3h4l2.5 3M6 19.5h.01M18 19.5h.01" /></svg>
                             </span>
                         </div>
                         <div class="p-5 text-left">
-                            <h3 class="font-semibold text-bank-navy">Penumpang dan Feri Dumai ke Malaka</h3>
-                            <p class="mt-1 text-xs text-bank-gray">Terminal penumpang dengan layanan feri internasional dari Dumai ke Malaka.</p>
+                            <h3 class="font-semibold text-bank-navy">Terminal Penumpang</h3>
+                            <p class="mt-1 text-xs text-bank-gray">Fasilitas Pelabuhan Dumai yang melayani keberangkatan dan kedatangan penumpang kapal.</p>
                         </div>
                     </div>
                 </div>
@@ -782,13 +873,17 @@
                             setiap kunjungan Anda tercatat aman dan terkendali sesuai standar keamanan pelabuhan internasional.
                         </p>
                     </div>
-                    {{-- Ganti gambar: simpan foto Anda sebagai public/images/landing/about-1.jpg --}}
-                    <img src="{{ asset('images/landing/about-1.jpg') }}" alt="Suasana Pelabuhan Dumai" loading="lazy" decoding="async" class="h-64 w-full rounded-2xl bg-bank-light object-cover shadow-sm sm:h-80 lg:ml-auto lg:max-w-md" onerror="this.remove()">
+                    {{-- Ganti gambar: simpan foto Anda sebagai public/images/landing/about-1.webp --}}
+                    <div class="kiosk-about-photo w-full overflow-hidden rounded-2xl bg-bank-light shadow-sm lg:ml-auto lg:max-w-md">
+                        <img src="{{ asset('images/landing/about-1.webp') }}" alt="Suasana Pelabuhan Dumai" loading="lazy" decoding="async" class="block h-64 w-full object-cover sm:h-80" onerror="this.parentElement.remove()">
+                    </div>
                 </div>
 
                 <div class="mt-8 grid items-center gap-10 lg:grid-cols-2">
-                    {{-- Ganti gambar: simpan foto Anda sebagai public/images/landing/about-2.jpg --}}
-                    <img src="{{ asset('images/landing/about-2.jpg') }}" alt="Aktivitas terminal Pelabuhan Dumai" loading="lazy" decoding="async" class="h-56 w-full rounded-2xl bg-bank-light object-cover shadow-sm sm:h-72 lg:order-2 lg:max-w-md" onerror="this.remove()">
+                    {{-- Ganti gambar: simpan foto Anda sebagai public/images/landing/about-2.webp --}}
+                    <div class="kiosk-about-photo w-full overflow-hidden rounded-2xl bg-bank-light shadow-sm lg:order-2 lg:max-w-md">
+                        <img src="{{ asset('images/landing/about-2.webp') }}" alt="Aktivitas terminal Pelabuhan Dumai" loading="lazy" decoding="async" class="block h-56 w-full object-cover sm:h-72" onerror="this.parentElement.remove()">
+                    </div>
                     <div class="lg:order-1 lg:pl-6">
                         <p class="max-w-md text-sm leading-relaxed text-bank-gray">
                             Dengan sistem kunjungan digital, tamu tidak lagi mengisi buku tamu manual. Cukup beberapa langkah
@@ -832,7 +927,7 @@
         </section>
 
 {{-- ============ FAQ (section navy ala Brainwave) ============ --}}
-        <section id="faq" class="scroll-mt-16 bg-bank-navy py-16 sm:py-20">
+        <section id="faq" class="kiosk-faq scroll-mt-16 bg-bank-navy py-16 sm:py-20">
             <div class="mx-auto grid max-w-6xl items-start gap-12 px-5 lg:grid-cols-2">
                 <div>
                     <p class="section-kicker text-white/85">FAQ</p>
@@ -1052,8 +1147,8 @@
         @endif
 
         <footer class="border-t border-white/10 bg-[#071631] text-slate-300">
-            <div class="mx-auto grid max-w-6xl gap-9 px-5 py-12 sm:px-8 md:grid-cols-4 md:gap-10 md:py-14">
-                <div class="md:col-span-2">
+            <div class="mx-auto grid max-w-6xl gap-8 px-5 py-10 sm:grid-cols-2 sm:px-8 lg:grid-cols-[1.5fr_1fr_1fr] lg:gap-12 lg:py-12">
+                <div class="sm:col-span-2 lg:col-span-1">
                     <div class="flex items-center gap-2.5">
                         <span class="logo-tile flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl bg-white p-1 ring-1 ring-white/25">
                             <img src="{{ asset('images/logo_pelindo_aja.png') }}" alt="Logo Pelindo" class="h-full w-full object-contain">
@@ -1063,36 +1158,45 @@
                             <span class="block text-[10px] text-white/70">Regional 1 Dumai</span>
                         </span>
                     </div>
-                    <span class="mt-5 inline-flex rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[10px] font-medium tracking-wide text-slate-300">
-                        Layanan Buku Tamu Digital
-                    </span>
-                    <p class="mt-4 max-w-md text-sm leading-6 text-slate-300">
-                        Pelindo Regional 1 Dumai melayani kebutuhan kepelabuhanan, logistik, dan industri di Kota Dumai.
-                        Daftarkan kunjungan Anda melalui layanan buku tamu digital.
+                    <p class="mt-4 max-w-sm text-sm leading-6">
+                        Daftarkan kunjungan Anda ke Pelabuhan Dumai sebelum menemui petugas resepsionis.
                     </p>
+                    <div class="mt-5 flex flex-wrap gap-2">
+                        <button type="button" @click="openForm()" class="inline-flex min-h-11 items-center gap-2 rounded-xl bg-bank-blue px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
+                            Isi Formulir Kunjungan
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/></svg>
+                        </button>
+                        <a href="{{ route('gate.form') }}" class="inline-flex min-h-11 items-center rounded-xl border border-white/25 bg-white/10 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">Form Gate</a>
+                    </div>
                 </div>
-                <div>
-                    <h3 class="text-xs font-semibold uppercase tracking-[0.16em] text-white">Jelajahi</h3>
-                    <ul class="mt-4 space-y-3 text-sm text-slate-300">
-                        <li><a href="#layanan" class="transition-colors hover:text-white">Layanan dan fasilitas</a></li>
-                        <li><a href="#tentang" class="transition-colors hover:text-white">Tentang pelabuhan</a></li>
-                        <li><a href="#faq" class="transition-colors hover:text-white">Pertanyaan umum</a></li>
-                        <li><a href="#formulir" @click.prevent="openForm()" class="transition-colors hover:text-white">Formulir kunjungan</a></li>
+                <nav aria-label="Navigasi footer">
+                    <h2 class="text-sm font-semibold text-white">Jelajahi</h2>
+                    <ul class="mt-3 space-y-1 text-sm">
+                        <li><a href="#layanan" class="inline-flex min-h-10 items-center rounded px-1 -ml-1 hover:text-white hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">Layanan dan fasilitas</a></li>
+                        <li><a href="#tentang" class="inline-flex min-h-10 items-center rounded px-1 -ml-1 hover:text-white hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">Tentang pelabuhan</a></li>
+                        <li><a href="#faq" class="inline-flex min-h-10 items-center rounded px-1 -ml-1 hover:text-white hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">Pertanyaan umum</a></li>
                     </ul>
-                </div>
+                </nav>
                 <div>
-                    <h3 class="text-xs font-semibold uppercase tracking-[0.16em] text-white">Informasi</h3>
-                    <ul class="mt-4 space-y-3 text-sm text-slate-300">
-                        <li>Pelabuhan Dumai, Kota Dumai, Riau</li>
-                        <li><a href="https://pelindo.id/port/pelabuhan-dumai" target="_blank" rel="noopener" class="transition-colors hover:text-white">Profil Pelabuhan Dumai</a></li>
-                        <li><a href="https://pelindo.id" target="_blank" rel="noopener" class="transition-colors hover:text-white">Situs resmi Pelindo</a></li>
-                        <li><a href="/privasi" class="transition-colors hover:text-white">Kebijakan privasi</a></li>
+                    <h2 class="text-sm font-semibold text-white">Informasi kunjungan</h2>
+                    <p class="mt-3 text-sm leading-6">Pelabuhan Dumai, Kota Dumai, Riau</p>
+                    <ul class="mt-2 space-y-1 text-sm">
+                        @if(!empty($waNumber) && strlen($waNumber) >= 10)
+                            <li><a href="https://wa.me/{{ $waNumber }}?text={{ rawurlencode($waMessage) }}" target="_blank" rel="noopener" class="inline-flex min-h-10 items-center rounded px-1 -ml-1 hover:text-white hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">Hubungi Resepsionis</a></li>
+                        @endif
+                        <li><a href="https://pelindo.id/port/pelabuhan-dumai" target="_blank" rel="noopener" class="inline-flex min-h-10 items-center rounded px-1 -ml-1 hover:text-white hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">Profil resmi Pelabuhan Dumai</a></li>
+                        <li><a href="{{ route('privacy') }}" class="inline-flex min-h-10 items-center rounded px-1 -ml-1 hover:text-white hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">Kebijakan Privasi</a></li>
                     </ul>
                 </div>
             </div>
-            <div class="border-t border-white/10 bg-slate-950/25 px-5 py-5 text-center text-xs leading-5 text-slate-400 sm:px-8">
-                <p>© {{ date('Y') }} PT Pelabuhan Indonesia (Persero), Regional 1 Dumai. Hak cipta dilindungi.</p>
-                <p class="mt-1 text-slate-500">Layanan kunjungan digital Pelabuhan Dumai.</p>
+            <div class="border-t border-white/10">
+                <div class="mx-auto flex max-w-6xl flex-col items-start gap-2 px-5 pb-20 pt-4 text-xs leading-5 text-slate-300 sm:flex-row sm:items-center sm:justify-between sm:px-8 sm:py-4">
+                    <p>© {{ date('Y') }} PT Pelabuhan Indonesia (Persero), Regional 1 Dumai.</p>
+                    <a href="#awal" class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-white/20 px-3 text-sm font-medium text-white transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                        Kembali ke atas
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19V5m-6 6 6-6 6 6"/></svg>
+                    </a>
+                </div>
             </div>
         </footer>
 
