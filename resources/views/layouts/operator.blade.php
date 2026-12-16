@@ -177,18 +177,35 @@
                     @endphp
 
                     <a x-ref="firstMenuItem" href="{{ route('dashboard') }}" class="{{ $bankMenu('Dashboard', $dashboardActive) }}"><span class="{{ $bankBar($dashboardActive) }}"></span><span class="pl-6">Dashboard</span></a>
+                    @can('operate-kiosk')
                     <a href="{{ route('visits.queue') }}" class="{{ $bankMenu('Antrean Buku Tamu', $queueActive) }}"><span class="{{ $bankBar($queueActive) }}"></span><span class="pl-6">Antrean Buku Tamu</span></a>
+                    @endcan
+                    @can('operate-gate')
                     <a href="{{ route('gate.scanner') }}" class="{{ $bankMenu('Scan Gate', request()->routeIs('gate.scanner') || request()->routeIs('gate.scan')) }}"><span class="{{ $bankBar(request()->routeIs('gate.scanner') || request()->routeIs('gate.scan')) }}"></span><span class="pl-6">Scan Gate</span></a>
+                    @endcan
+                    @can('operate-gate')
                     <a href="{{ route('gate-reports.index') }}" class="{{ $bankMenu('Antrean Gate', request()->routeIs('gate-reports*')) }}"><span class="{{ $bankBar(request()->routeIs('gate-reports*')) }}"></span><span class="pl-6">Antrean Gate</span></a>
-
-                    @if(auth()->user()->isAdmin())
+                    @endcan
+                    @can('is-admin')
                         <a href="{{ route('admin.users.index') }}" class="{{ $bankMenu('Pengguna', request()->routeIs('admin.users*')) }}"><span class="{{ $bankBar(request()->routeIs('admin.users*')) }}"></span><span class="pl-6">Pengguna</span></a>
-                        <a href="{{ route('admin.status-history.index') }}" class="{{ $bankMenu('Riwayat Status', request()->routeIs('admin.status-history*')) }}"><span class="{{ $bankBar(request()->routeIs('admin.status-history*')) }}"></span><span class="pl-6">Riwayat Status</span></a>
-                        <a href="{{ route('admin.reports.index') }}" class="{{ $bankMenu('Laporan', request()->routeIs('admin.reports*')) }}"><span class="{{ $bankBar(request()->routeIs('admin.reports*')) }}"></span><span class="pl-6">Laporan</span></a>
+                    @endcan
+                    <a href="{{ route('admin.status-history.index') }}" class="{{ $bankMenu('Riwayat Status', request()->routeIs('admin.status-history*')) }}"><span class="{{ $bankBar(request()->routeIs('admin.status-history*')) }}"></span><span class="pl-6">Riwayat Status</span></a>
+                    @can('operate-kiosk')
+                        <a href="{{ route('admin.reports.index') }}" class="{{ $bankMenu('Laporan Buku Tamu', request()->routeIs('admin.reports.index')) }}"><span class="{{ $bankBar(request()->routeIs('admin.reports.index')) }}"></span><span class="pl-6">Laporan Buku Tamu</span></a>
+                    @endcan
+                    @can('operate-gate')
+                        <a href="{{ route('admin.reports.gate.index') }}" class="{{ $bankMenu('Laporan Gate', request()->routeIs('admin.reports.gate.*')) }}"><span class="{{ $bankBar(request()->routeIs('admin.reports.gate.*')) }}"></span><span class="pl-6">Laporan Gate</span></a>
+                    @endcan
+                    @can('is-admin')
                         <a href="{{ route('admin.data.index') }}" class="{{ $bankMenu('Pengelolaan Data', request()->routeIs('admin.data*')) }}"><span class="{{ $bankBar(request()->routeIs('admin.data*')) }}"></span><span class="pl-6">Pengelolaan Data</span></a>
+                    @endcan
+                    @can('operate-kiosk')
                         <a href="{{ route('admin.employees.index') }}" class="{{ $bankMenu('Pegawai', request()->routeIs('admin.employees*')) }}"><span class="{{ $bankBar(request()->routeIs('admin.employees*')) }}"></span><span class="pl-6">Pegawai</span></a>
-                        <a href="{{ route('admin.blacklists.index') }}" class="{{ $bankMenu('Daftar Hitam', request()->routeIs('admin.blacklists*')) }}"><span class="{{ $bankBar(request()->routeIs('admin.blacklists*')) }}"></span><span class="pl-6">Daftar Hitam</span></a>
-                    @endif
+                    @endcan
+                    @can('is-admin')
+                        <a href="{{ route('admin.departments.index') }}" class="{{ $bankMenu('Manajemen Divisi', request()->routeIs('admin.departments.*')) }}"><span class="{{ $bankBar(request()->routeIs('admin.departments.*')) }}"></span><span class="pl-6">Manajemen Divisi</span></a>
+                    @endcan
+                    <a href="{{ route('admin.blacklists.index') }}" class="{{ $bankMenu('Daftar Hitam', request()->routeIs('admin.blacklists*')) }}"><span class="{{ $bankBar(request()->routeIs('admin.blacklists*')) }}"></span><span class="pl-6">Daftar Hitam</span></a>
 
                     <a href="{{ route('profile.edit') }}" class="{{ $bankMenu('Setting', request()->routeIs('profile*')) }}"><span class="{{ $bankBar(request()->routeIs('profile*')) }}"></span><span class="pl-6">Setting</span></a>
                 </nav>
@@ -215,6 +232,9 @@
                         <button type="submit" class="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-bank-light px-4 py-2 text-sm font-semibold text-bank-gray hover:border-red-200 hover:bg-red-50 hover:text-bank-red focus:outline-none focus-visible:ring-2 focus-visible:ring-bank-blue" aria-label="Keluar dari akun petugas">
                             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"/></svg>
                             Keluar
+                        </button>
+                        <button type="submit" name="switch_account" value="1" class="mt-2 min-h-11 w-full rounded-xl bg-bank-light px-4 text-sm font-semibold text-bank-navy hover:bg-bank-light/80 focus-visible:ring-2 focus-visible:ring-bank-blue">
+                            Ganti akun
                         </button>
                     </form>
                 </div>

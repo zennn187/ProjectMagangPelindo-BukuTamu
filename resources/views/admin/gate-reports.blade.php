@@ -18,6 +18,27 @@
         </form>
     </div>
 
+    @if($reviews->isNotEmpty())
+        <section class="mb-6 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-bank-light/70">
+            <h2 class="font-semibold text-bank-navy">Perlu Pemeriksaan</h2>
+            <ul class="mt-2 divide-y divide-bank-light">
+                @foreach($reviews as $review)
+                    <li class="flex flex-wrap items-center justify-between gap-3 py-3">
+                        <div>
+                            <p class="font-medium text-bank-navy">{{ $review->visitor_name }}</p>
+                            <p class="text-sm text-bank-gray">{{ $review->visitor_institution }}</p>
+                        </div>
+                        <a href="{{ route('dashboard', ['day' => $review->created_at->toDateString(), 'search' => $review->visitor_name]) }}"
+                           class="rounded-xl bg-bank-light px-4 py-2 text-sm font-medium text-bank-navy">
+                            Periksa di Dashboard
+                        </a>
+                    </li>
+                @endforeach
+            </ul>
+            {{ $reviews->links() }}
+        </section>
+    @endif
+
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 mb-6">
         <div class="bg-white rounded-3xl p-5 shadow-sm ring-1 ring-bank-light/70">
             <div class="mb-4 h-1 w-8 rounded-full bg-bank-blue"></div>

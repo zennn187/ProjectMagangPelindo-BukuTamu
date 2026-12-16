@@ -5,8 +5,22 @@
     </div>
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-            <label class="block text-sm font-medium text-bank-navy mb-1">Divisi</label>
-            <input type="text" name="department" value="{{ old('department', $employee->department ?? '') }}" required maxlength="255" placeholder="cth: Divisi Umum, IT, SDM" class="soft-field">
+            <label for="employee-department" class="mb-1 block text-sm font-medium text-bank-navy">Divisi</label>
+            <select id="employee-department" name="department" required class="soft-field" aria-describedby="employee-department-help">
+                <option value="">Pilih divisi</option>
+                @if (!empty($employee?->department) && !$departments->containsStrict($employee->department))
+                    <option value="{{ $employee->department }}" @selected(old('department', $employee->department) === $employee->department)>{{ $employee->department }} (nonaktif)</option>
+                @endif
+                @foreach ($departments as $department)
+                    <option value="{{ $department }}" @selected(old('department', $employee->department ?? '') === $department)>{{ $department }}</option>
+                @endforeach
+            </select>
+            <p id="employee-department-help" class="mt-1 text-xs text-bank-navy">
+                <a href="{{ route('admin.departments.index') }}" class="font-medium text-bank-blue underline underline-offset-2">Manajemen Divisi</a>
+            </p>
+            @error('department')
+                <p class="mt-1 text-sm text-red-700" role="alert">{{ $message }}</p>
+            @enderror
         </div>
         <div>
             <label class="block text-sm font-medium text-bank-navy mb-1">Jabatan</label>

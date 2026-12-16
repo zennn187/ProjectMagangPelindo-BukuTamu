@@ -8,7 +8,6 @@ use App\Models\Employee;
 use App\Models\Visit;
 use App\Services\PhotoService;
 use App\Support\PhoneHelper;
-use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -114,7 +113,10 @@ class KioskController extends Controller
             \App\Jobs\SendWhatsAppNotification::dispatch($visit->id, 'new-visit')->afterResponse();
         } catch (\Throwable $e) {
             // Queue DB mati/penuh jangan bikin submit tamu gagal/lama.
-            \Illuminate\Support\Facades\Log::warning('WA dispatch failed: '.$e->getMessage());
+            Log::warning('Kiosk WhatsApp dispatch failed', [
+                'error_id' => (string) Str::uuid(),
+                'exception_class' => $e::class,
+            ]);
         }
 
         $message = $blacklistHit
@@ -132,27 +134,11 @@ class KioskController extends Controller
         ]);
         } catch (Throwable $e) {
             $errorId = (string) Str::uuid();
-            $message = $e instanceof QueryException
-                ? ($e->getPrevious()?->getMessage() ?? 'Database query failed.')
-                : $e->getMessage();
-
-            foreach (['visitor_name', 'visitor_phone', 'visitor_institution', 'purpose', 'photo'] as $field) {
-                $value = $request->input($field);
-
-                if (is_string($value) && $value !== '') {
-                    $message = str_replace($value, '[redacted]', $message);
-                }
-            }
-
-            $message = substr($message, 0, 500);
-
             Log::error('Kiosk submission failed', [
                 'error_id' => $errorId,
                 'exception_class' => $e::class,
-                'message' => $message,
                 'file' => basename($e->getFile()),
                 'line' => $e->getLine(),
-                'vercel_id' => $request->header('x-vercel-id'),
             ]);
 
             return response()->json([

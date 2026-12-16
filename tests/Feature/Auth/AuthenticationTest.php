@@ -42,6 +42,22 @@ class AuthenticationTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_admin_can_switch_to_security_without_retaining_admin_access(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $security = User::factory()->create(['role' => 'security']);
+
+        $this->actingAs($admin)->get('/dashboard')->assertSee('Ganti akun');
+        $this->post('/logout', ['switch_account' => '1'])->assertRedirect(route('login'));
+        $this->assertGuest();
+
+        $this->post('/login', ['email' => $security->email, 'password' => 'password'])
+            ->assertRedirect(route('dashboard', absolute: false));
+        $this->assertAuthenticatedAs($security);
+        $this->get('/dashboard')->assertSee($security->name)->assertDontSee($admin->name);
+        $this->get(route('admin.users.index'))->assertForbidden();
+    }
+
     public function test_users_can_logout(): void
     {
         $user = User::factory()->create();

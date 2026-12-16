@@ -101,8 +101,11 @@ class GateController extends Controller
         }
 
         return response()->json([
-            'message' => $blacklistHit ? 'Pendaftaran diterima dan memerlukan pemeriksaan. Silakan hubungi petugas Gate.' : 'Pendaftaran berhasil. Barcode checkout sedang dikirim ke WhatsApp Anda ('.PhoneHelper::mask($visit->visitor_phone).'). Tunjukkan barcode tersebut saat keluar.',
-            'notice' => $blacklistHit ? 'Silakan lapor ke petugas Gate untuk pemeriksaan sebelum melanjutkan.' : null,
+            'status' => $visit->status,
+            'message' => $blacklistHit
+                ? 'Data kedatangan sudah tercatat. Tunggu persetujuan petugas sebelum masuk.'
+                : 'Check-in Anda sudah tercatat. Barcode checkout sedang dikirim ke WhatsApp Anda ('.PhoneHelper::mask($visit->visitor_phone).'). Tunjukkan barcode itu kepada petugas saat keluar.',
+            'notice' => $blacklistHit ? 'Silakan tunjukkan identitas kepada petugas di pos.' : null,
             'check_in_time' => $visit->check_in_time?->format('H:i'),
         ]);
     }
@@ -113,7 +116,9 @@ class GateController extends Controller
      */
     public function pass(string $token): View
     {
-        $visit = Visit::where('checkout_token', $token)->firstOrFail();
+        $visit = Visit::where('checkout_token', $token)
+            ->whereIn('status', [Visit::STATUS_ACTIVE, Visit::STATUS_COMPLETED])
+            ->firstOrFail();
 
         return view('gate.pass', compact('visit'));
     }
@@ -123,7 +128,7 @@ class GateController extends Controller
      */
     public function scanner(): View
     {
-        Gate::authorize('is-receptionist-or-admin');
+        Gate::authorize('operate-gate');
 
         $glassQrSvg = null;
         $qrError = false;
@@ -176,7 +181,7 @@ class GateController extends Controller
      */
     public function activities(Request $request): JsonResponse
     {
-        Gate::authorize('is-receptionist-or-admin');
+        Gate::authorize('operate-gate');
 
         $data = $request->validate([
             'day' => ['sometimes', 'date_format:Y-m-d'],
@@ -227,7 +232,7 @@ class GateController extends Controller
      */
     public function scan(Request $request): JsonResponse
     {
-        Gate::authorize('is-receptionist-or-admin');
+        Gate::authorize('operate-gate');
 
         $data = $request->validate([
             'code' => ['required', 'string', 'max:255'],
@@ -318,6 +323,27 @@ class GateController extends Controller
                 'message' => 'Kunjungan memerlukan pemeriksaan dan persetujuan petugas sebelum masuk.',
             ], 422);
         }
+        if ($visit->source === Visit::SOURCE_KIOSK && ! auth()->user()->isAdmin()) {
+            $recorded = DB::transaction(function () use ($visit, $code) {
+                $locked = Visit::query()->lockForUpdate()->findOrFail($visit->id);
+                if ($locked->status !== Visit::STATUS_ACTIVE || GateLog::query()
+                    ->where('visit_id', $locked->id)->where('direction', GateLog::DIRECTION_IN)->exists()) {
+                    return false;
+                }
+
+                GateLog::create(['visit_id' => $locked->id, 'direction' => GateLog::DIRECTION_IN, 'token' => $code]);
+
+                return true;
+            });
+
+            return response()->json([
+                'event' => $recorded ? $this->visitEvent($visit) : null,
+                'status' => $recorded ? 'success' : 'warning',
+                'title' => $recorded ? 'Akses masuk tercatat' : 'Akses masuk tidak dicatat',
+                'message' => $recorded ? 'Kunjungan sudah disetujui.' : 'Kunjungan belum disetujui, sudah ditutup, atau akses masuk sudah tercatat.',
+            ], $recorded ? 200 : 422);
+        }
+
         if ($visit->status === Visit::STATUS_ACTIVE) {
             return response()->json([
                 'status' => 'warning',
@@ -368,7 +394,8 @@ class GateController extends Controller
      */
     public function chat(Visit $visit)
     {
-        Gate::authorize('is-receptionist-or-admin');
+        Gate::authorize('operate-gate');
+        Gate::authorize('access-visit', $visit);
 
         $message = $this->whatsappMessage($visit);
 

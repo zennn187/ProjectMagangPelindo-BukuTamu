@@ -12,7 +12,7 @@
 
             <div class="my-auto w-full max-w-md mx-auto">
                 <h1 class="text-3xl sm:text-4xl font-bold text-gray-800">Sign In</h1>
-                <p class="mt-2 text-gray-500">Masuk untuk Admin &amp; Resepsionis Buku Tamu Pelindo</p>
+                <p class="mt-2 text-gray-500">Masuk ke panel petugas Buku Tamu Pelindo</p>
 
                 <x-auth-session-status class="mt-4" :status="session('status')" />
 
@@ -108,20 +108,26 @@
 
         <!-- ===== Kolom Kanan : Panel Brand ===== -->
         <div class="relative hidden w-1/2 overflow-hidden bg-brand-900 lg:flex lg:items-center lg:justify-center">
-            <div class="absolute inset-0 opacity-40"
-                 style="background-image: linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px); background-size: 64px 64px;"></div>
-            <div class="absolute -top-24 -right-24 h-96 w-96 rounded-full bg-brand-500/20 blur-3xl"></div>
-            <div class="absolute -bottom-24 -left-24 h-96 w-96 rounded-full bg-brand-500/10 blur-3xl"></div>
+            @php
+                $loginBackground = is_file(public_path('images/login-background.webp'))
+                    ? 'images/login-background.webp'
+                    : 'images/landing/hero.webp';
+            @endphp
+            <div aria-hidden="true" class="absolute inset-0 bg-cover bg-center"
+                 style="background-image: url('{{ asset($loginBackground) }}');"></div>
+            <div aria-hidden="true" class="absolute inset-0 bg-brand-900/60"></div>
 
-            <div class="relative z-10 max-w-md px-8 text-center">
-                <div class="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-500 shadow-lg">
-                    <svg class="h-9 w-9 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
-                    </svg>
-                </div>
-                <h2 class="text-3xl font-bold text-white">Buku Tamu Pelindo</h2>
-                <p class="mt-3 text-brand-200">
-                    Sistem manajemen kunjungan tamu &mdash; check-in, check-out, laporan, dan manajemen pegawai dalam satu tempat.
+            <div class="relative z-10 w-full max-w-xl px-8 text-center">
+                <img src="{{ asset('images/logo_pelindo_aja.png') }}" alt="Logo Pelindo"
+                    width="96" height="96" class="mx-auto mb-6 h-24 w-24 rounded-2xl object-contain">
+                <p class="mb-5 inline-flex rounded-full bg-white/10 px-4 py-1.5 text-xs font-medium text-white ring-1 ring-white/20">
+                    PT Pelindo Regional 1 Dumai
+                </p>
+                <h2 class="text-4xl font-bold leading-tight tracking-tight text-white xl:text-5xl">
+                    Selamat Datang di<br> Buku Tamu Pelindo
+                </h2>
+                <p class="mx-auto mt-4 max-w-md text-justify text-base leading-relaxed text-white/90" style="text-align-last: center;">
+                    Kelola kunjungan tamu Pelabuhan Dumai, mulai dari verifikasi kedatangan hingga pencatatan keluar dan rekap laporan.
                 </p>
             </div>
         </div>

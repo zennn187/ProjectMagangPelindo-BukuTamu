@@ -16,11 +16,13 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 class ReportController extends Controller
 {
     /**
-     * Report page with date filtering (admin only).
+     * Report page with date filtering for the selected visit source.
      */
     public function index(Request $request): View
     {
-        Gate::authorize('is-admin');
+        $isGate = $request->routeIs('admin.reports.gate.*');
+        Gate::authorize($isGate ? 'operate-gate' : 'operate-kiosk');
+        $source = $isGate ? Visit::SOURCE_GATE : Visit::SOURCE_KIOSK;
 
         $periods = $this->periods();
         $range = $this->resolveRange($request, $periods);
@@ -28,7 +30,7 @@ class ReportController extends Controller
         $to = $range['to'];
         $selectedPeriod = $range['period'];
 
-        $baseQuery = Visit::query()
+        $baseQuery = Visit::query()->where('source', $source)
             ->whereBetween('created_at', [$from, $to]);
 
         $row = (clone $baseQuery)
@@ -65,19 +67,19 @@ class ReportController extends Controller
             ]);
         }
 
-        $periodCards = collect($periods)->map(function (array $period) {
+        $periodCards = collect($periods)->map(function (array $period) use ($source) {
             $periodStart = $period['from']->copy()->startOfDay();
             $periodEnd = $period['to']->copy()->endOfDay();
 
             return [
                 ...$period,
-                'total' => Visit::query()
+                'total' => Visit::query()->where('source', $source)
                     ->whereBetween('created_at', [$periodStart, $periodEnd])
                     ->count(),
             ];
         });
 
-        $visits = Visit::query()
+        $visits = Visit::query()->where('source', $source)
             ->with('employee')
             ->withExists('photo')
             ->whereBetween('created_at', [$from, $to])
@@ -104,6 +106,7 @@ class ReportController extends Controller
             'periodCards',
             'selectedPeriod',
             'visits',
+            'isGate',
         ));
     }
 
@@ -112,16 +115,23 @@ class ReportController extends Controller
      */
     public function export(Request $request): BinaryFileResponse
     {
-        Gate::authorize('is-admin');
+        $isGate = $request->routeIs('admin.reports.gate.*');
+        Gate::authorize($isGate ? 'operate-gate' : 'operate-kiosk');
+        $source = $isGate ? Visit::SOURCE_GATE : Visit::SOURCE_KIOSK;
 
         $range = $this->resolveRange($request, $this->periods());
         $from = $range['from'];
         $to = $range['to'];
 
-        return Excel::download(
-            new VisitsExport($from, $to),
-            'laporan-kunjungan-'.$from->toDateString().'-sampai-'.$to->toDateString().'-'.Carbon::now()->format('Ymd-His').'.xlsx'
+        $download = Excel::download(
+            new VisitsExport($from, $to, $source, $request->user()->isAdmin()),
+            ($isGate ? 'laporan-gate-' : 'laporan-buku-tamu-').$from->toDateString().'-sampai-'.$to->toDateString().'-'.Carbon::now()->format('Ymd-His').'.xlsx',
+            null,
+            ['Cache-Control' => 'no-store']
         );
+        $download->setPrivate();
+
+        return $download;
     }
 
     /**

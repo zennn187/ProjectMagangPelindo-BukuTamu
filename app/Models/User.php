@@ -57,11 +57,17 @@ class User extends Authenticatable
         return $this->role === 'admin';
     }
 
-    /**
-     * Check whether the user is a receptionist or an admin (operator use).
-     */
+    public function visitSource(): ?string
+    {
+        return match ($this->role) {
+            'receptionist' => Visit::SOURCE_KIOSK,
+            'security' => Visit::SOURCE_GATE,
+            default => null,
+        };
+    }
+
     public function isOperator(): bool
     {
-        return in_array($this->role, ['admin', 'receptionist'], true);
+        return in_array($this->role, ['admin', 'receptionist', 'security'], true);
     }
 }

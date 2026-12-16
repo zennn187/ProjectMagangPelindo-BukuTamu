@@ -44,7 +44,7 @@ class UserController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
-            'role' => ['required', 'in:admin,receptionist'],
+            'role' => ['required', 'in:admin,receptionist,security'],
         ]);
 
         User::create([
@@ -77,7 +77,7 @@ class UserController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email,'.$user->id],
-            'role' => ['required', 'in:admin,receptionist'],
+            'role' => ['required', 'in:admin,receptionist,security'],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
         ]);
 

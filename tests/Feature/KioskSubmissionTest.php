@@ -11,7 +11,7 @@ use Tests\TestCase;
 
 class KioskSubmissionTest extends TestCase
 {
-    public function test_failed_submission_logs_a_short_redacted_exception_with_the_error_id(): void
+    public function test_failed_submission_logs_exception_metadata_without_the_raw_message(): void
     {
         $visitorName = 'Visitor Private Name';
         $visitorPhone = '081234567890';
@@ -30,14 +30,10 @@ class KioskSubmissionTest extends TestCase
 
         Log::shouldReceive('error')
             ->once()
-            ->with('Kiosk submission failed', Mockery::on(function (array $context) use ($visitorName, $visitorPhone, $photo): bool {
+            ->with('Kiosk submission failed', Mockery::on(function (array $context): bool {
                 $this->assertSame(QueryException::class, $context['exception_class']);
                 $this->assertArrayHasKey('error_id', $context);
-                $this->assertStringContainsString('visit_photos', $context['message']);
-                $this->assertStringNotContainsString('insert into', $context['message']);
-                $this->assertStringNotContainsString($visitorName, $context['message']);
-                $this->assertStringNotContainsString($visitorPhone, $context['message']);
-                $this->assertStringNotContainsString($photo, $context['message']);
+                $this->assertArrayNotHasKey('message', $context);
                 $this->assertArrayHasKey('file', $context);
                 $this->assertArrayHasKey('line', $context);
 

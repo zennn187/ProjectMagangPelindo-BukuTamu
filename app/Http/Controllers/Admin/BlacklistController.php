@@ -18,7 +18,7 @@ class BlacklistController extends Controller
      */
     public function index(): View
     {
-        Gate::authorize('is-admin');
+        Gate::authorize('operate-visits');
 
         $blacklists = Blacklist::orderBy('created_at', 'desc')->paginate(15);
 

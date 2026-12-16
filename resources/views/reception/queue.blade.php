@@ -106,7 +106,7 @@
                         <p class="mt-1 truncate text-[11px] leading-tight text-slate-600 sm:text-xs">
                             {{ $openVisit->visitor_institution ?: 'Instansi tidak dicantumkan' }}
                             @if (\App\Models\Blacklist::matches($blacklistNames, $openVisit->visitor_name, $openVisit->visitor_institution)) <x-blacklist-badge /> @endif
-                            @if ($openVisit->status === \App\Models\Visit::STATUS_PENDING && $openVisit->gate_review_exists) <x-gate-review-badge /> @endif
+                            @if (in_array($openVisit->status, [\App\Models\Visit::STATUS_PENDING, \App\Models\Visit::STATUS_WAITING], true) && $openVisit->gate_review_exists) <x-gate-review-badge /> @endif
                             · ke {{ $openVisit->employee->name ?? '—' }}
                         </p>
                         <p class="mt-1 break-words text-[11px] leading-tight text-slate-600 sm:text-xs">
@@ -120,7 +120,7 @@
                         data-visitor-name="{{ $openVisit->visitor_name }}"
                         data-visitor-institution="{{ $openVisit->visitor_institution }}"
                         data-blacklist-match="{{ \App\Models\Blacklist::matches($blacklistNames, $openVisit->visitor_name, $openVisit->visitor_institution) ? 1 : 0 }}"
-                        data-gate-review-required="{{ $openVisit->status === \App\Models\Visit::STATUS_PENDING && $openVisit->gate_review_exists ? 1 : 0 }}"
+                        data-gate-review-required="{{ in_array($openVisit->status, [\App\Models\Visit::STATUS_PENDING, \App\Models\Visit::STATUS_WAITING], true) && $openVisit->gate_review_exists ? 1 : 0 }}"
                         data-visitor-phone="{{ $openVisit->visitor_phone }}"
                         data-purpose="{{ $openVisit->purpose }}"
                         data-status="{{ $openVisit->status }}"

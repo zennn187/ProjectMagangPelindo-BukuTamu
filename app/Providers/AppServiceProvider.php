@@ -25,7 +25,11 @@ class AppServiceProvider extends ServiceProvider
         $this->forceRootUrlFromRequest();
 
         Gate::define('is-admin', fn ($user) => $user->isAdmin());
-        Gate::define('is-receptionist-or-admin', fn ($user) => $user->isOperator());
+        Gate::define('operate-visits', fn ($user) => $user->isOperator());
+        Gate::define('operate-kiosk', fn ($user) => $user->isAdmin() || $user->role === 'receptionist');
+        Gate::define('operate-gate', fn ($user) => $user->isAdmin() || $user->role === 'security');
+        Gate::define('access-visit', fn ($user, $visit) => $user->isAdmin()
+            || ($user->isOperator() && $visit->source === $user->visitSource()));
     }
 
     /**

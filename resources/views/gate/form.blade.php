@@ -13,8 +13,8 @@
     <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --navy: #091a3a;
-            --blue: #2563eb;
+            --navy: #343c6a;
+            --blue: #1814f3;
             --blue-dark: #1e40af;
             --ink: #1e293b;
             --muted: #64748b;
@@ -22,6 +22,11 @@
             --line-soft: #eef2f7;
             --ok: #16a34a;
             --ok-bg: #f0fdf4;
+            --gate-width: 880px;
+            --gate-gutter: clamp(14px, 3vw, 28px);
+            --gate-inset: clamp(16px, 3vw, 28px);
+            --gate-gap: clamp(16px, 2vw, 24px);
+            --gate-radius: 18px;
         }
 
         * { box-sizing: border-box; }
@@ -32,8 +37,8 @@
             min-height: 100vh;
             font-family: Figtree, ui-sans-serif, system-ui, sans-serif;
             color: var(--ink);
-            background: #f4f6fa;
-            padding: 0 16px 32px;
+            background: #f5f7fa;
+            padding: 0 var(--gate-gutter) 32px;
             overflow-x: hidden;
         }
 
@@ -41,60 +46,58 @@
             display: none;
         }
 
-        .band {
-            margin: 0 -16px;
-            padding: 28px 16px 66px;
-            background: #0c2348;
-            position: relative;
-        }
+        .band { padding: clamp(24px, 4vw, 48px) 0 var(--gate-gap); }
 
         .band-inner {
-            max-width: 640px;
+            max-width: var(--gate-width);
             margin: 0 auto;
-            text-align: center;
-            color: #fff;
+            color: var(--navy);
             position: relative;
             z-index: 1;
         }
 
+        .gate-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: .12em;
+        }
+
         .band .logo {
-            width: 148px; height: 52px;
+            width: 42px;
+            height: 42px;
             border-radius: 12px;
             background: #fff;
             object-fit: contain;
-            padding: 8px 14px;
-            margin: 0 auto 14px;
-            display: block;
         }
 
         .band h1 {
             margin: 0;
-            font-size: 23px;
-            letter-spacing: -.025em;
-            font-weight: 700;
+            font-size: clamp(26px, 4vw, 38px);
+            letter-spacing: -.045em;
+            font-weight: 800;
         }
 
         .band p {
             margin: 8px 0 0;
             font-size: 13px;
-            color: rgba(255,255,255,.75);
+            color: var(--muted);
         }
 
         .stepper {
-            max-width: 640px;
-            margin: -30px auto 18px;
+            max-width: var(--gate-width);
+            margin: 0 auto var(--gate-gap);
             position: relative;
         }
 
         .stepper-card {
-            background: #fff;
-            border: 1px solid var(--line);
-            border-radius: 14px;
-            box-shadow: 0 5px 16px rgba(9,26,58,.06);
-            padding: 12px 20px;
+            padding: 0;
         }
 
-        .steps { display: flex; align-items: center; justify-content: center; }
+        .steps { display: flex; align-items: center; }
         .step  { display: flex; align-items: center; gap: 10px; }
 
         .step-dot {
@@ -132,25 +135,24 @@
         @keyframes line-fill { from { transform: scaleX(0); transform-origin: left; } to { transform: scaleX(1); } }
 
         .shell {
-            max-width: 640px;
+            max-width: var(--gate-width);
             margin: 0 auto;
         }
 
         .card {
             background: #fff;
             border: 1px solid var(--line);
-            border-radius: 18px;
-            box-shadow: 0 12px 30px rgba(15,23,42,.07);
+            border-radius: var(--gate-radius);
+            box-shadow: 0 8px 24px rgba(15,23,42,.045);
             overflow: hidden;
         }
 
         .section-head {
-            margin: -24px -26px 22px;
-            padding: 16px 24px;
+            margin: 0 0 var(--gate-gap);
+            padding: 0 0 var(--gate-gap);
             border-bottom: 1px solid var(--line-soft);
             display: flex; align-items: center; gap: 14px;
-            background: #f8fafc;
-            border-radius: 17px 17px 0 0;
+            background: #fff;
         }
 
         .section-icon {
@@ -164,14 +166,59 @@
         .section-head h2 { margin: 0; font-size: 15.5px; font-weight: 800; color: var(--navy); }
         .section-head p  { margin: 3px 0 0; font-size: 12px; color: var(--muted); }
 
-        .card-body { padding: 24px 26px 28px; }
+        .card-body { padding: var(--gate-inset); }
 
         .grid-form {
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 16px 18px;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 16rem);
+            gap: var(--gate-gap);
+            align-items: start;
         }
 
+        .gate-fields {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+            min-width: 0;
+        }
+
+        .gate-photo-title {
+            margin-bottom: 7px;
+            color: var(--navy);
+            font-size: 12.5px;
+            font-weight: 700;
+        }
+
+        .gate-photo-title span { color: var(--muted); font-weight: 400; }
+
+        .gate-consent {
+            padding: 14px 16px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: #f5f7fa;
+        }
+
+        .gate-consent label {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin: 0;
+            font-weight: 400;
+            line-height: 1.5;
+            color: var(--ink);
+            cursor: pointer;
+        }
+
+        .gate-consent input {
+            flex: 0 0 auto;
+            width: 1rem;
+            height: 1rem;
+            padding: 0;
+            margin: 2px 0 0;
+            accent-color: var(--blue);
+        }
+
+        .gate-consent a { color: var(--blue); text-decoration: underline; }
         .grid-form .full { grid-column: 1 / -1; }
         .field { display: flex; flex-direction: column; }
 
@@ -195,7 +242,7 @@
             box-shadow: inset 0 1px 2px rgba(9,26,58,.04);
         }
 
-        input::placeholder, textarea::placeholder { color: #b0bfcc; }
+        input::placeholder, textarea::placeholder { color: var(--muted); }
 
         input:focus, textarea:focus {
             border-color: var(--blue);
@@ -213,25 +260,53 @@
 
         .cam-box {
             display: flex; flex-direction: column; align-items: center; gap: 14px;
-            border: 1px dashed #cbd5e1;
+            border: 1px solid var(--line);
             border-radius: 14px; padding: 14px;
             background: #f8fafc;
             transition: border-color .2s, background .2s;
         }
 
+        .camera-stage {
+            position: relative;
+            width: 100%;
+            overflow: hidden;
+            border-radius: 12px;
+            background: #0f172a;
+        }
+
+        .camera-switch {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            display: grid;
+            place-items: center;
+            width: 44px;
+            height: 44px;
+            border: 1px solid rgba(255,255,255,.3);
+            border-radius: 12px;
+            background: rgba(15,23,42,.85);
+            color: #fff;
+            cursor: pointer;
+        }
+
+        .camera-switch:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+        .camera-switch:disabled { opacity: .55; cursor: wait; }
+        .cam-box [hidden] { display: none !important; }
+        .camera-note { margin: 0; font-size: 12px; color: var(--muted); text-align: center; }
+
         .cam-box video, .cam-box canvas {
-            width: 100%; max-width: 240px; height: auto;
+            width: 100%; height: auto;
             aspect-ratio: 4/3; object-fit: cover;
             border-radius: 14px; background: #0f172a;
             box-shadow: 0 5px 14px rgba(9,26,58,.12);
         }
 
         .cam-placeholder {
-            width: 100%; max-width: 240px; aspect-ratio: 4/3;
+            width: 100%; aspect-ratio: 4/3;
             border-radius: 14px; background: #0f172a;
             display: flex; flex-direction: column;
             align-items: center; justify-content: center;
-            gap: 8px; color: rgba(255,255,255,.38); font-size: 12px;
+            gap: 8px; color: rgba(255,255,255,.7); font-size: 12px;
         }
 
         .cam-placeholder svg { width: 2.2rem; height: 2.2rem; }
@@ -259,7 +334,7 @@
         .btn-mini.primary:hover { background: var(--blue-dark); }
 
         .card-foot {
-            padding: 18px 24px;
+            padding: var(--gate-gap) var(--gate-inset);
             border-top: 1px solid rgba(148,163,184,.15);
             background: #fff;
         }
@@ -295,7 +370,7 @@
 
         @keyframes spin { to { transform: rotate(360deg); } }
 
-        .foot-note { margin-top: 14px; text-align: center; font-size: 11.5px; color: var(--muted); }
+        .foot-note { margin: 12px 0 0; text-align: center; font-size: 11.5px; color: var(--muted); }
 
         .result { display: none; text-align: center; padding: 36px 24px; }
         .result.show { display: block; }
@@ -304,6 +379,11 @@
             width: 56px; height: 56px; margin: 0 auto 16px;
             border-radius: 50%; background: var(--ok-bg); color: var(--ok);
             display: grid; place-items: center; font-size: 26px;
+        }
+
+        .result.is-pending .ok-ring {
+            background: #fffbeb;
+            color: #92400e;
         }
 
         .result h2    { margin: 0 0 8px; color: var(--navy); font-size: 20px; font-weight: 700; }
@@ -343,24 +423,21 @@
 
         @keyframes shake    { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 
+        @media (max-width: 700px) {
+            .grid-form { grid-template-columns: minmax(0, 1fr); }
+            .gate-photo { max-width: 400px; width: 100%; }
+        }
+
         @media (max-width: 560px) {
-            .grid-form   { grid-template-columns: 1fr; }
-            body { padding: 0 12px 24px; }
-            .band { margin: 0 -12px; padding: 22px 12px 56px; }
-            .band .logo { width: 128px; height: 46px; margin-bottom: 12px; }
-            .band h1 { font-size: 21px; }
+            .gate-fields { grid-template-columns: minmax(0, 1fr); }
+            .band .logo { width: 36px; height: 36px; }
+            .band h1 { font-size: 26px; }
             .band p { font-size: 12px; }
-            .stepper { margin: -22px auto 16px; }
-            .stepper-card { padding: 11px 12px; }
             .step { gap: 6px; }
             .step-dot { width: 28px; height: 28px; }
             .step-label { display: inline; font-size: 10px; }
             .step-line { width: 24px; margin: 0 6px; }
-            .card { border-radius: 16px; }
-            .card-body { padding: 20px 18px 22px; }
-            .card-foot { padding: 16px 18px; }
-            .section-head { margin: -20px -18px 18px; padding: 14px 16px; border-radius: 15px 15px 0 0; }
-            .result { padding: 28px 18px; }
+            .result { padding: 28px var(--gate-inset); }
             input, textarea { font-size: 16px; }
         }
 
@@ -377,7 +454,10 @@
 <body>
     <div class="band">
         <div class="band-inner">
-            <img src="{{ asset('images/logo_pelindo_transparan_HD.png') }}" alt="Pelindo" class="logo">
+            <div class="gate-brand">
+                <img src="{{ asset('images/logo_pelindo_aja.png') }}" alt="" class="logo" width="42" height="42">
+                <span>PELINDO</span>
+            </div>
             <h1>Form Kedatangan Tamu</h1>
             <p>Security Post · PT. Pelindo (Persero) Regional 1 Dumai</p>
         </div>
@@ -393,7 +473,7 @@
                 <div class="step-line" id="line-1"></div>
                 <div class="step" id="step-2">
                     <span class="step-dot" id="dot-2">2</span>
-                    <span class="step-label">Checkout Barcode</span>
+                    <span class="step-label">Hasil Pendaftaran</span>
                 </div>
             </div>
         </div>
@@ -420,40 +500,53 @@
 
                 <form id="gate-form" novalidate>
                     <div class="grid-form">
-                        <div class="field">
-                            <label for="visitor-name">Nama Lengkap <span class="req">*</span></label>
-                            <input id="visitor-name" type="text" name="visitor_name" required maxlength="255" autocomplete="name" placeholder="Nama sesuai identitas">
+                        <div class="gate-fields">
+                            <div class="field">
+                                <label for="visitor-name">Nama Lengkap <span class="req">*</span></label>
+                                <input id="visitor-name" type="text" name="visitor_name" required maxlength="255" autocomplete="name" placeholder="Nama sesuai identitas">
+                            </div>
+
+                            <div class="field">
+                                <label for="person-to-meet">Ingin Menemui <span class="req">*</span></label>
+                                <input id="person-to-meet" type="text" name="person_to_meet" required maxlength="255" placeholder="Nama pegawai yang dituju">
+                            </div>
+
+                            <div class="field">
+                                <label for="visitor-institution">Asal Instansi <span class="req">*</span></label>
+                                <input id="visitor-institution" type="text" name="visitor_institution" required maxlength="255" autocomplete="organization" placeholder="Perusahaan / instansi">
+                            </div>
+
+                            <div class="field">
+                                <label for="visitor-phone">No. WhatsApp <span class="req">*</span></label>
+                                <input id="visitor-phone" type="tel" name="visitor_phone" required maxlength="20" autocomplete="tel" inputmode="tel" placeholder="081234567890">
+                            </div>
+
+                            <div class="field">
+                                <label for="identity-number">NIK (16 Digit) <span class="req">*</span></label>
+                                <input id="identity-number" type="text" name="identity_number" required inputmode="numeric" maxlength="16" pattern="[0-9]{16}" autocomplete="off" placeholder="3174xxxxxxxxxxxx">
+                            </div>
+
+                            <div class="field full">
+                                <label for="visit-purpose">Keperluan <span class="req">*</span></label>
+                                <textarea id="visit-purpose" name="purpose" required maxlength="1000" placeholder="Jelaskan keperluan kunjungan Anda"></textarea>
+                            </div>
                         </div>
 
-                        <div class="field">
-                            <label for="person-to-meet">Ingin Menemui <span class="req">*</span></label>
-                            <input id="person-to-meet" type="text" name="person_to_meet" required maxlength="255" placeholder="Nama pegawai yang dituju">
-                        </div>
-
-                        <div class="field">
-                            <label for="visitor-institution">Asal Instansi <span class="req">*</span></label>
-                            <input id="visitor-institution" type="text" name="visitor_institution" required maxlength="255" autocomplete="organization" placeholder="Perusahaan / instansi">
-                        </div>
-
-                        <div class="field">
-                            <label for="visitor-phone">No. WhatsApp <span class="req">*</span></label>
-                            <input id="visitor-phone" type="tel" name="visitor_phone" required maxlength="20" autocomplete="tel" inputmode="tel" placeholder="081234567890">
-                        </div>
-
-                        <div class="field">
-                            <label for="identity-number">NIK (16 Digit) <span class="req">*</span></label>
-                            <input id="identity-number" type="text" name="identity_number" required inputmode="numeric" maxlength="16" pattern="[0-9]{16}" autocomplete="off" placeholder="3174xxxxxxxxxxxx">
-                        </div>
-
-                        <div class="field">
-                            <label>Foto Tamu <span style="font-weight:400;color:var(--muted);font-size:11px;">(opsional)</span></label>
+                        <div class="field gate-photo" role="group" aria-labelledby="gate-photo-title">
+                            <div id="gate-photo-title" class="gate-photo-title">Foto Tamu <span>(opsional)</span></div>
                             <div class="cam-box" id="cam-box">
+                                <div class="camera-stage">
                                 <video id="cam" autoplay playsinline muted style="display:none;"></video>
                                 <canvas id="cam-shot" hidden></canvas>
                                 <div class="cam-placeholder" id="cam-placeholder">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z"/><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z"/></svg>
                                     <span>Kamera belum aktif</span>
                                 </div>
+                                    <button type="button" class="camera-switch" id="cam-switch" aria-label="Ganti kamera" title="Ganti kamera" hidden>
+                                        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9a8 8 0 0 1 13-3l3 3m0-5v5h-5M20 15a8 8 0 0 1-13 3l-3-3m0 5v-5h5"/></svg>
+                                    </button>
+                                </div>
+                                <p id="camera-note" class="camera-note" role="status" hidden></p>
                                 <div class="cam-actions">
                                     <button type="button" class="btn-mini primary" id="cam-start">
                                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
@@ -465,15 +558,10 @@
                             </div>
                         </div>
 
-                        <div class="field full">
-                            <label for="visit-purpose">Keperluan <span class="req">*</span></label>
-                            <textarea id="visit-purpose" name="purpose" required maxlength="1000" placeholder="Jelaskan keperluan kunjungan Anda"></textarea>
-                        </div>
-
-                        <div class="field full">
-                            <label style="display:flex;gap:8px;align-items:flex-start;font-weight:400;font-size:12.5px;color:var(--ink);cursor:pointer;">
-                                <input type="checkbox" name="consent" value="1" required style="width:auto;margin-top:3px;">
-                                <span>Saya setuju data (nama, NIK, kontak, foto) digunakan untuk pencatatan buku tamu Pelindo dan disimpan sesuai <a href="/privasi" target="_blank" style="color:var(--blue);">Kebijakan Privasi</a>. <span class="req">*</span></span>
+                        <div class="field full gate-consent">
+                            <label>
+                                <input type="checkbox" name="consent" value="1" required>
+                                <span>Saya setuju data (nama, NIK, kontak, foto) digunakan untuk pencatatan buku tamu Pelindo dan disimpan sesuai <a href="/privasi" target="_blank" rel="noopener">Kebijakan Privasi</a>. <span class="req">*</span></span>
                             </label>
                         </div>
                     </div>
@@ -490,8 +578,8 @@
             </div>
 
             <div class="result" id="result">
-                <div class="ok-ring">✓</div>
-                <h2>Pendaftaran Berhasil</h2>
+                <div class="ok-ring" id="result-icon" aria-hidden="true"></div>
+                <h2 id="result-title" tabindex="-1"></h2>
                 <p id="result-text"></p>
                 <p id="result-notice" role="status" hidden></p>
                 <button type="button" class="again" onclick="resetForm()">Daftarkan Tamu Lain</button>
@@ -527,49 +615,131 @@
             }
         }
 
-        document.getElementById('cam-start').addEventListener('click', async () => {
-            try {
-                stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
-                camVideo.srcObject = stream;
-                camVideo.style.display = '';
-                camPH.style.display = 'none';
-                document.getElementById('cam-start').hidden   = true;
-                document.getElementById('cam-capture').hidden = false;
-            } catch {
-                showError('Kamera tidak dapat diakses. Lanjutkan tanpa foto atau izinkan kamera di browser.');
-            }
-        });
+        const cameraStart = document.getElementById('cam-start');
+        const cameraCapture = document.getElementById('cam-capture');
+        const cameraRetake = document.getElementById('cam-retake');
+        const cameraSwitch = document.getElementById('cam-switch');
+        const cameraNote = document.getElementById('camera-note');
+        let cameraFacing = 'user';
+        let cameraBusy = false;
+        let cameraRequest = 0;
 
-        document.getElementById('cam-capture').addEventListener('click', () => {
-            const c = camShot.getContext('2d');
-            camShot.width  = camVideo.videoWidth  || 640;
-            camShot.height = camVideo.videoHeight || 480;
-            c.drawImage(camVideo, 0, 0, camShot.width, camShot.height);
+        function setCameraNote(message) {
+            cameraNote.textContent = message;
+            cameraNote.hidden = message === '';
+        }
+
+        async function openCamera(switchCamera = false) {
+            if (cameraBusy) return;
+            cameraBusy = true;
+            cameraStart.disabled = cameraSwitch.disabled = cameraCapture.disabled = cameraRetake.disabled = true;
+            setCameraNote('');
+            const previous = stream?.getVideoTracks()[0]?.getSettings();
+            const target = (previous?.facingMode || cameraFacing) === 'environment' ? 'user' : 'environment';
+            stopStream();
+            const requestId = cameraRequest;
+
+            try {
+                let nextStream;
+                if (switchCamera) {
+                    try {
+                        nextStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { exact: target } } });
+                        cameraFacing = target;
+                    } catch {
+                        if (requestId !== cameraRequest) return;
+                        const devices = await navigator.mediaDevices.enumerateDevices();
+                        const alternate = devices.find(device =>
+                            device.kind === 'videoinput' && previous?.deviceId && device.deviceId !== previous.deviceId
+                        );
+                        if (alternate) {
+                            try {
+                                nextStream = await navigator.mediaDevices.getUserMedia({ video: { deviceId: { exact: alternate.deviceId } } });
+                                cameraFacing = target;
+                            } catch {
+                                // Recover the previous preview below.
+                            }
+                        }
+
+                        if (requestId !== cameraRequest) {
+                            nextStream?.getTracks().forEach(track => track.stop());
+                            return;
+                        }
+                        if (!nextStream) {
+                            nextStream = await navigator.mediaDevices.getUserMedia({
+                                video: previous?.deviceId ? { deviceId: { exact: previous.deviceId } } : { facingMode: cameraFacing },
+                            });
+                            setCameraNote('Kamera lain tidak tersedia. Kamera semula tetap digunakan.');
+                        }
+                    }
+                } else {
+                    nextStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: cameraFacing } });
+                }
+
+                if (requestId !== cameraRequest) {
+                    nextStream.getTracks().forEach(track => track.stop());
+                    return;
+                }
+                stream = nextStream;
+                cameraFacing = stream.getVideoTracks()[0]?.getSettings().facingMode || cameraFacing;
+                camVideo.srcObject = stream;
+                camVideo.style.display = 'block';
+                camPH.style.display = 'none';
+                cameraStart.hidden = true;
+                cameraCapture.hidden = false;
+                cameraSwitch.hidden = false;
+                cameraRetake.hidden = true;
+                camShot.hidden = true;
+                photoData = null;
+            } catch {
+                if (requestId !== cameraRequest) return;
+                camVideo.style.display = 'none';
+                camPH.style.display = camShot.hidden ? '' : 'none';
+                cameraStart.hidden = !camShot.hidden;
+                cameraCapture.hidden = cameraSwitch.hidden = true;
+                setCameraNote('Kamera tidak dapat diakses. Periksa izin kamera atau lanjutkan tanpa foto.');
+            } finally {
+                cameraBusy = false;
+                cameraStart.disabled = cameraSwitch.disabled = cameraCapture.disabled = cameraRetake.disabled = false;
+            }
+        }
+
+        cameraStart.addEventListener('click', () => openCamera());
+        cameraRetake.addEventListener('click', () => openCamera());
+        cameraSwitch.addEventListener('click', () => openCamera(true));
+
+        cameraCapture.addEventListener('click', () => {
+            if (!stream || !camVideo.videoWidth || !camVideo.videoHeight) {
+                setCameraNote('Tunggu hingga preview kamera siap.');
+                return;
+            }
+            const context = camShot.getContext('2d');
+            camShot.width = camVideo.videoWidth;
+            camShot.height = camVideo.videoHeight;
+            context.drawImage(camVideo, 0, 0, camShot.width, camShot.height);
             photoData = camShot.toDataURL('image/jpeg', 0.85);
+            stopStream();
+            setCameraNote('');
             camVideo.style.display = 'none';
             camShot.hidden = false;
-            stopStream();
-            document.getElementById('cam-capture').hidden = true;
-            document.getElementById('cam-retake').hidden  = false;
-        });
-
-        document.getElementById('cam-retake').addEventListener('click', async () => {
-            photoData = null;
-            camShot.hidden = true;
-            camPH.style.display = 'none';
-            document.getElementById('cam-retake').hidden  = true;
-            document.getElementById('cam-capture').hidden = false;
-            try {
-                stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
-                camVideo.srcObject = stream;
-                camVideo.style.display = '';
-            } catch {}
+            cameraCapture.hidden = cameraSwitch.hidden = true;
+            cameraRetake.hidden = false;
         });
 
         function stopStream() {
-            if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+            cameraRequest++;
+            stream?.getTracks().forEach(track => track.stop());
+            stream = null;
+            camVideo.srcObject = null;
         }
         window.addEventListener('pagehide', stopStream);
+        window.addEventListener('pageshow', event => {
+            if (!event.persisted || camShot.hidden === false) return;
+            camVideo.style.display = 'none';
+            camPH.style.display = '';
+            cameraStart.hidden = false;
+            cameraCapture.hidden = cameraSwitch.hidden = true;
+            setCameraNote('');
+        });
 
         function showError(msg) {
             const el   = document.getElementById('form-error');
@@ -661,16 +831,24 @@
                 stopStream();
                 document.getElementById('form-wrap').style.display  = 'none';
                 document.querySelector('.card-foot').style.display   = 'none';
-                document.getElementById('result-text').textContent   = data.message;
+                const result = document.getElementById('result');
+                const resultTitle = document.getElementById('result-title');
+                const checkedIn = data.status === 'active';
+                const title = checkedIn ? 'Sudah check-in' : 'Pendaftaran diterima';
+                result.classList.toggle('is-pending', !checkedIn);
+                resultTitle.textContent = title;
+                document.getElementById('result-icon').textContent = checkedIn ? '✓' : '…';
+                document.getElementById('result-text').textContent = data.message;
                 const notice = document.getElementById('result-notice');
                 notice.textContent = data.notice || '';
                 notice.hidden = !data.notice;
                 window.BukuTamuToast?.show({
-                    title: data.notice ? 'Perlu pemeriksaan petugas' : 'Pendaftaran berhasil',
+                    title,
                     description: data.notice || data.message,
-                    variant: data.notice ? 'warning' : 'success',
+                    variant: checkedIn ? 'success' : 'warning',
                 });
-                document.getElementById('result').classList.add('show');
+                result.classList.add('show');
+                resultTitle.focus();
                 setStep(true);
                 document.getElementById('step-2').classList.remove('active');
                 document.getElementById('step-2').classList.add('done');
@@ -691,6 +869,8 @@
         }
 
         function resetForm() {
+            stopStream();
+            setCameraNote('');
             document.getElementById('gate-form').reset();
             photoData      = null;
             camShot.hidden = true;
@@ -699,6 +879,7 @@
             document.getElementById('cam-capture').hidden = true;
             document.getElementById('cam-retake').hidden  = true;
             document.getElementById('cam-start').hidden   = false;
+            cameraSwitch.hidden = true;
             setStep(false);
             document.getElementById('form-wrap').style.display  = '';
             document.querySelector('.card-foot').style.display   = '';

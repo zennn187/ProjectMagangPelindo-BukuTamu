@@ -42,6 +42,6 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerateToken();
 
-        return redirect('/');
+        return $request->boolean('switch_account') ? redirect()->route('login') : redirect('/');
     }
 }

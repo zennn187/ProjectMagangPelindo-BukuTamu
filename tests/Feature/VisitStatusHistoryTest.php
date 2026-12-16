@@ -43,9 +43,10 @@ class VisitStatusHistoryTest extends TestCase
 
     public function test_gate_scanner_status_change_is_audited_with_the_operator(): void
     {
-        $user = User::factory()->create(['role' => 'receptionist', 'email_verified_at' => now()]);
+        $user = User::factory()->create(['role' => 'security', 'email_verified_at' => now()]);
         $visit = Visit::create([
             'visitor_name' => 'Tamu Gate',
+            'source' => Visit::SOURCE_GATE,
             'visitor_phone' => '081234567890',
             'visitor_institution' => 'PT Contoh',
             'purpose' => 'Kunjungan',

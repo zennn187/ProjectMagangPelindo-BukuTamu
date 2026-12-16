@@ -20,7 +20,7 @@ class VisitController extends Controller
      */
     public function index(Request $request): View
     {
-        Gate::authorize('is-receptionist-or-admin');
+        Gate::authorize('operate-visits');
 
         $selectedDay = $request->filled('day') ? $this->safeDay($request->input('day')) : now()->toDateString();
         $search = trim((string) $request->input('search', ''));
@@ -29,16 +29,16 @@ class VisitController extends Controller
             'options' => ['min_range' => 1, 'max_range' => $maxChartWeek],
         ]) ?: min($maxChartWeek, (int) ceil(now()->day / 7));
 
-        $query = Visit::with('employee')->withExists(['photo', 'statusHistory as gate_review_exists' => fn ($q) => $q->where('action', 'gate-review-required')])->forDay($selectedDay)->search($search);
+        $query = Visit::query()->forOperator(auth()->user())->with('employee')->withExists(['photo', 'statusHistory as gate_review_exists' => fn ($q) => $q->where('action', 'gate-review-required')])->forDay($selectedDay)->search($search);
 
         $visits = $query->dashboardOrder()->paginate(5)->appends($request->query());
 
         $counts = $this->dashboardCounts($selectedDay, $search);
 
         $monthStart = now()->startOfMonth();
-        $monthly = Cache::remember('dashboard.monthly.'.$monthStart->format('Y-m'), 300, function () use ($monthStart) {
+        $monthly = Cache::remember('dashboard.monthly.'.($request->user()->visitSource() ?? 'all').'.'.$monthStart->format('Y-m'), 300, function () use ($monthStart) {
             $monthEnd = $monthStart->copy()->endOfMonth();
-            $rows = Visit::query()
+            $rows = Visit::query()->forOperator(auth()->user())
                 ->selectRaw('DATE(created_at) as d, COUNT(*) as total')
                 ->whereBetween('created_at', [$monthStart, $monthEnd])
                 ->groupBy('d')
@@ -58,7 +58,7 @@ class VisitController extends Controller
 
         $recentVisits = $search === '' && $visits->currentPage() === 1
             ? $visits->getCollection()
-            : Visit::with('employee')->withExists('photo')
+            : Visit::query()->forOperator(auth()->user())->with('employee')->withExists('photo')
                 ->forDay($selectedDay)
                 ->orderBy('created_at', 'desc')
                 ->take(5)
@@ -80,13 +80,13 @@ class VisitController extends Controller
      */
     public function queue(Request $request): View
     {
-        Gate::authorize('is-receptionist-or-admin');
+        Gate::authorize('operate-kiosk');
 
         $openVisitStatuses = [Visit::STATUS_PENDING, Visit::STATUS_WAITING, Visit::STATUS_ACTIVE];
         $openSearch = trim((string) $request->input('open_search', ''));
         $openStatus = (string) $request->input('open_status', '');
 
-        $openQuery = Visit::with('employee')->withExists(['photo', 'statusHistory as gate_review_exists' => fn ($q) => $q->where('action', 'gate-review-required')])
+        $openQuery = Visit::query()->where('source', Visit::SOURCE_KIOSK)->with('employee')->withExists(['photo', 'statusHistory as gate_review_exists' => fn ($q) => $q->where('action', 'gate-review-required')])
             ->whereIn('status', $openVisitStatuses)
             ->search($openSearch);
 
@@ -99,7 +99,7 @@ class VisitController extends Controller
             ->paginate(5, ['*'], 'open_page')
             ->appends($request->query());
 
-        $openVisitStatusCounts = Visit::query()
+        $openVisitStatusCounts = Visit::query()->where('source', Visit::SOURCE_KIOSK)
             ->whereIn('status', $openVisitStatuses)
             ->selectRaw('status, COUNT(*) as aggregate')
             ->groupBy('status')
@@ -116,7 +116,7 @@ class VisitController extends Controller
         $historyStatus = (string) $request->input('history_status', '');
         $historyDay = $request->filled('history_day') ? $this->safeDay($request->input('history_day')) : '';
 
-        $historyQuery = Visit::with('employee')->withExists('photo')
+        $historyQuery = Visit::query()->where('source', Visit::SOURCE_KIOSK)->with('employee')->withExists('photo')
             ->whereIn('status', $historyStatuses)
             ->search($historySearch);
 
@@ -150,7 +150,7 @@ class VisitController extends Controller
      */
     public function photo(Visit $visit)
     {
-        Gate::authorize('is-receptionist-or-admin');
+        Gate::authorize('access-visit', $visit);
 
         $photo = $visit->photo()->first();
 
@@ -175,12 +175,12 @@ class VisitController extends Controller
      */
     public function latest(Request $request): JsonResponse
     {
-        Gate::authorize('is-receptionist-or-admin');
+        Gate::authorize('operate-visits');
 
         $selectedDay = $request->filled('day') ? $this->safeDay($request->input('day')) : now()->toDateString();
         $search = trim((string) $request->input('search', ''));
 
-        $query = Visit::with('employee')->withExists(['photo', 'statusHistory as gate_review_exists' => fn ($q) => $q->where('action', 'gate-review-required')])->forDay($selectedDay)->search($search)->dashboardOrder();
+        $query = Visit::query()->forOperator(auth()->user())->with('employee')->withExists(['photo', 'statusHistory as gate_review_exists' => fn ($q) => $q->where('action', 'gate-review-required')])->forDay($selectedDay)->search($search)->dashboardOrder();
 
         $paginator = $query->paginate(5)->appends($request->query());
 
@@ -193,7 +193,7 @@ class VisitController extends Controller
                     'visitor_name' => $visit->visitor_name,
                     'visitor_institution' => $visit->visitor_institution,
                     'blacklist_match' => \App\Models\Blacklist::matches($blacklistNames, $visit->visitor_name, $visit->visitor_institution),
-                    'gate_review_required' => $visit->status === Visit::STATUS_PENDING && (bool) $visit->gate_review_exists,
+                    'gate_review_required' => in_array($visit->status, [Visit::STATUS_PENDING, Visit::STATUS_WAITING], true) && (bool) $visit->gate_review_exists,
                     'visitor_phone' => $visit->visitor_phone,
                     'employee_name' => $visit->employee?->name ?? '—',
                     'purpose' => $visit->purpose,
@@ -366,7 +366,7 @@ class VisitController extends Controller
 
     protected function dashboardCounts(string $selectedDay, string $search): array
     {
-        $totals = Visit::query()
+        $totals = Visit::query()->forOperator(auth()->user())
             ->forDay($selectedDay)
             ->search($search)
             ->selectRaw('status, COUNT(*) as aggregate')
@@ -387,7 +387,7 @@ class VisitController extends Controller
      */
     protected function authorizeVisit(Visit $visit, array $expectedStatuses): void
     {
-        abort_if(Gate::denies('is-receptionist-or-admin'), 403, 'Unauthorized.');
+        Gate::authorize('access-visit', $visit);
 
         if (! in_array($visit->status, $expectedStatuses, true)) {
             abort(422, 'Status kunjungan tidak valid untuk aksi ini.');

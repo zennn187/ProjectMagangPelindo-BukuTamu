@@ -20,46 +20,25 @@ $app = Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        // Keep the root cause of production login failures visible in Vercel logs
-        // without logging submitted fields such as the email or password.
         $exceptions->report(function (Throwable $exception) {
             $request = request();
 
-            if (! $request->isMethod('POST') || ! $request->is('login')) {
+            $operation = match (true) {
+                $request->isMethod('POST') && $request->is('login') => 'login',
+                $request->is('gate/scanner') => 'gate.scanner',
+                $request->isMethod('POST') && $request->is('gate/form') => 'gate.registration',
+                default => null,
+            };
+
+            if ($operation === null) {
                 return;
             }
 
-            $message = $exception->getMessage();
-
-            foreach (['email', 'password', 'password_confirmation'] as $field) {
-                $value = $request->input($field);
-
-                if (is_string($value) && $value !== '') {
-                    $message = str_replace($value, '[redacted]', $message);
-                }
-            }
-
-            error_log('Login request exception: '.json_encode([
+            error_log('Buku Tamu request exception: '.json_encode([
+                'error_id' => (string) \Illuminate\Support\Str::uuid(),
+                'operation' => $operation,
                 'exception_class' => $exception::class,
-                'message' => substr($message, 0, 500),
-                'file' => $exception->getFile(),
-                'line' => $exception->getLine(),
-            ], JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE));
-
-            return false;
-        });
-
-        $exceptions->report(function (Throwable $exception) {
-            $request = request();
-
-            if (! $request->isMethod('GET') || ! $request->is('gate/scanner')) {
-                return;
-            }
-
-            error_log('Gate scanner request exception: '.json_encode([
-                'exception_class' => $exception::class,
-                'message' => substr($exception->getMessage(), 0, 500),
-                'file' => $exception->getFile(),
+                'file' => basename($exception->getFile()),
                 'line' => $exception->getLine(),
             ], JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE));
 

@@ -16,7 +16,7 @@ class GateReportTest extends TestCase
     public function test_latest_gate_report_reads_database_rows_and_excludes_kiosk_visits(): void
     {
         $user = User::factory()->create([
-            'role' => 'receptionist',
+            'role' => 'security',
             'email_verified_at' => now(),
         ]);
 
@@ -39,7 +39,7 @@ class GateReportTest extends TestCase
     public function test_scanner_renders_five_latest_database_activities_and_endpoint_paginates_today(): void
     {
         $user = User::factory()->create([
-            'role' => 'receptionist',
+            'role' => 'security',
             'email_verified_at' => now(),
         ]);
 
@@ -82,7 +82,7 @@ class GateReportTest extends TestCase
     public function test_latest_feed_includes_phone_and_private_photo_url(): void
     {
         $user = User::factory()->create([
-            'role' => 'receptionist',
+            'role' => 'security',
             'email_verified_at' => now(),
         ]);
         $visit = $this->createVisit(Visit::SOURCE_GATE, 'Tamu dengan Foto');

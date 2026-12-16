@@ -21,7 +21,7 @@ class GateReportController extends Controller
      */
     public function index(Request $request): View
     {
-        Gate::authorize('is-receptionist-or-admin');
+        Gate::authorize('operate-gate');
 
         $selectedDay = $request->filled('day')
             ? $this->safeDay($request->input('day'))
@@ -67,7 +67,14 @@ class GateReportController extends Controller
             fn () => QrCode::size(150)->color(9, 26, 58)->generate(route('gate.form'))
         );
 
-        return view('admin.gate-reports', compact('visits', 'counts', 'selectedDay', 'search', 'glassQrSvg'));
+        $reviews = $this->gateQuery(null, $search)
+            ->whereIn('status', [Visit::STATUS_PENDING, Visit::STATUS_WAITING])
+            ->whereHas('statusHistory', fn ($history) => $history->where('action', 'gate-review-required'))
+            ->oldest()
+            ->paginate(10, ['id', 'visitor_name', 'visitor_institution', 'created_at'], 'review_page')
+            ->withQueryString();
+
+        return view('admin.gate-reports', compact('visits', 'counts', 'selectedDay', 'search', 'glassQrSvg', 'reviews'));
     }
 
     /**
@@ -76,7 +83,7 @@ class GateReportController extends Controller
      */
     public function latest(Request $request): JsonResponse
     {
-        Gate::authorize('is-receptionist-or-admin');
+        Gate::authorize('operate-gate');
 
         $selectedDay = $request->filled('day')
             ? $this->safeDay($request->input('day'))

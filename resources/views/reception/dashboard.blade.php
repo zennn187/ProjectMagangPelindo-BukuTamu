@@ -159,7 +159,7 @@
                                 <div class="font-medium text-bank-navy">{{ $visit->visitor_name }}</div>
                                 <div class="text-xs text-bank-navy">{{ $visit->visitor_institution }}</div>
                                 @if (\App\Models\Blacklist::matches($blacklistNames, $visit->visitor_name, $visit->visitor_institution)) <x-blacklist-badge /> @endif
-                                @if ($visit->status === \App\Models\Visit::STATUS_PENDING && $visit->gate_review_exists) <x-gate-review-badge /> @endif
+                                @if (in_array($visit->status, [\App\Models\Visit::STATUS_PENDING, \App\Models\Visit::STATUS_WAITING], true) && $visit->gate_review_exists) <x-gate-review-badge /> @endif
                                 <div class="text-xs text-bank-navy">{{ $visit->visitor_phone }}</div>
                                 <div class="text-xs text-bank-navy mt-1">ke: <span class="font-medium">{{ $visit->employee->name ?? '—' }}</span></div>
                             </td>
@@ -204,7 +204,7 @@
                                         data-visitor-name="{{ $visit->visitor_name }}"
                                         data-visitor-institution="{{ $visit->visitor_institution }}"
                                         data-blacklist-match="{{ \App\Models\Blacklist::matches($blacklistNames, $visit->visitor_name, $visit->visitor_institution) ? 1 : 0 }}"
-                                        data-gate-review-required="{{ $visit->status === \App\Models\Visit::STATUS_PENDING && $visit->gate_review_exists ? 1 : 0 }}"
+                                        data-gate-review-required="{{ in_array($visit->status, [\App\Models\Visit::STATUS_PENDING, \App\Models\Visit::STATUS_WAITING], true) && $visit->gate_review_exists ? 1 : 0 }}"
                                         data-visitor-phone="{{ $visit->visitor_phone }}"
                                         data-purpose="{{ $visit->purpose }}"
                                         data-status="{{ $visit->status }}"

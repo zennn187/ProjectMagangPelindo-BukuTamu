@@ -5,9 +5,11 @@
 @section('content')
     <div class="flex flex-wrap items-center justify-between gap-3 mb-6 max-sm:mb-4">
         <p class="text-sm text-bank-gray">Master data pegawai Pelindo yang dapat menjadi tujuan kunjungan.</p>
+@can('is-admin')
         <a href="{{ route('admin.employees.create') }}" class="inline-flex items-center gap-2 rounded-xl bg-bank-blue px-5 py-2.5 text-sm font-medium text-white shadow-lg shadow-bank-blue/25 transition-all duration-200 hover:-translate-y-0.5 hover:bg-indigo-700 hover:shadow-xl hover:shadow-bank-blue/30">
             + Tambah Pegawai
         </a>
+@endcan
     </div>
 
     @php
@@ -91,12 +93,14 @@
                         <p class="mt-0.5 break-words text-[11px] text-bank-gray">{{ $employee->phone_number ?? 'Telepon tidak dicantumkan' }}</p>
                     </div>
                     <div class="flex shrink-0 items-center gap-1.5">
+@can('is-admin')
                         <a href="{{ route('admin.employees.edit', $employee) }}" class="inline-flex min-h-11 items-center justify-center rounded-lg bg-bank-light px-2.5 text-xs font-medium text-bank-navy transition-colors hover:bg-bank-light/80" aria-label="Edit {{ $employee->name }}">Edit</a>
                         <form method="POST" action="{{ route('admin.employees.destroy', $employee) }}" data-confirm="Hapus pegawai ini? Data akan dihapus secara permanen dari sistem." data-confirm-title="Hapus pegawai" data-confirm-action="Ya, hapus" data-confirm-variant="danger">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="inline-flex min-h-11 items-center justify-center rounded-lg bg-bank-red/10 px-2.5 text-xs font-medium text-bank-red transition-colors hover:bg-bank-red/20">Hapus</button>
                         </form>
+@endcan
                     </div>
                 </li>
             @empty
@@ -130,12 +134,14 @@
                             </td>
                             <td class="px-5 py-3 text-right">
                                 <div class="inline-flex items-center gap-2">
+@can('is-admin')
                                     <a href="{{ route('admin.employees.edit', $employee) }}" class="rounded-lg bg-bank-light px-3 py-1.5 text-xs font-medium text-bank-navy transition-colors hover:bg-bank-light/80">Edit</a>
                                     <form method="POST" action="{{ route('admin.employees.destroy', $employee) }}" data-confirm="Hapus pegawai ini? Data akan dihapus secara permanen dari sistem." data-confirm-title="Hapus pegawai" data-confirm-action="Ya, hapus" data-confirm-variant="danger">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="rounded-lg bg-bank-red/10 px-3 py-1.5 text-xs font-medium text-bank-red transition-colors hover:bg-bank-red/20">Hapus</button>
                                     </form>
+@endcan
                                 </div>
                             </td>
                         </tr>

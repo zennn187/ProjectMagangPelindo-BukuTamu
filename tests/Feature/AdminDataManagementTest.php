@@ -15,12 +15,12 @@ class AdminDataManagementTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_only_admin_can_manage_retention_and_visit_history(): void
+    public function test_only_admin_can_manage_retention_and_receptionist_can_view_history(): void
     {
         $operator = User::factory()->create(['role' => 'receptionist', 'email_verified_at' => now()]);
 
         $this->actingAs($operator)->get(route('admin.data.index'))->assertForbidden();
-        $this->actingAs($operator)->get(route('admin.status-history.index'))->assertForbidden();
+        $this->actingAs($operator)->get(route('admin.status-history.index'))->assertOk();
     }
 
     public function test_backup_can_restore_deleted_visit_without_overwriting_existing_data(): void

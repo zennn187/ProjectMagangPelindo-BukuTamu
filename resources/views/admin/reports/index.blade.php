@@ -1,8 +1,11 @@
 @extends('layouts.operator')
 
-@section('page_title', 'Laporan Kunjungan')
+@section('page_title', $isGate ? 'Laporan Gate' : 'Laporan Buku Tamu')
 
 @section('content')
+    @php
+        $reportRoute = $isGate ? 'admin.reports.gate' : 'admin.reports';
+    @endphp
     <div class="mb-6">
         <p class="text-sm text-bank-gray">Rekap kunjungan dari database berdasarkan periode yang dipilih.</p>
     </div>
@@ -15,7 +18,7 @@
         <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
             @foreach($periodCards as $key => $period)
                 <a
-                    href="{{ route('admin.reports.index', ['period' => $key]) }}"
+                    href="{{ route($reportRoute.'.index', ['period' => $key]) }}"
                     aria-current="{{ $selectedPeriod === $key ? 'true' : 'false' }}"
                     data-report-period="{{ $key }}"
                     class="flex min-h-24 flex-col justify-between rounded-xl border bg-white px-4 py-3 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bank-blue {{ $selectedPeriod === $key ? 'border-bank-blue shadow-sm' : 'border-bank-light/70 hover:border-bank-blue/50' }}"
@@ -63,7 +66,7 @@
             <nav class="inline-flex items-center gap-1 rounded-xl bg-bank-bg p-1" aria-label="Periode cepat laporan">
                 @foreach($periodCards as $key => $period)
                     <a
-                        href="{{ route('admin.reports.index', ['period' => $key]) }}"
+                        href="{{ route($reportRoute.'.index', ['period' => $key]) }}"
                         title="{{ $period['label'] }}"
                         aria-label="{{ $period['label'] }}"
                         aria-current="{{ $selectedPeriod === $key ? 'true' : 'false' }}"
@@ -72,7 +75,7 @@
                 @endforeach
             </nav>
         </div>
-        <form method="GET" action="{{ route('admin.reports.index') }}" class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+        <form method="GET" action="{{ route($reportRoute.'.index') }}" class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
             <div>
                 <label for="report-from" class="block text-sm font-medium text-bank-navy mb-1">Dari Tanggal</label>
                 <input id="report-from" type="date" name="from" value="{{ $from->format('Y-m-d') }}" class="soft-date">
@@ -85,7 +88,7 @@
                 <button type="submit" class="w-full rounded-xl bg-bank-blue px-4 py-2.5 text-sm font-medium text-white hover:bg-indigo-700">Tampilkan</button>
             </div>
             <div>
-                <a href="{{ route('admin.reports.index') }}" class="w-full inline-flex justify-center rounded-xl bg-bank-light px-4 py-2.5 text-sm font-medium text-bank-navy hover:bg-bank-light/80">Reset</a>
+                <a href="{{ route($reportRoute.'.index') }}" class="w-full inline-flex justify-center rounded-xl bg-bank-light px-4 py-2.5 text-sm font-medium text-bank-navy hover:bg-bank-light/80">Reset</a>
             </div>
         </form>
     </div>
@@ -96,7 +99,7 @@
                 <h2 class="font-semibold text-bank-navy">Grafik Kunjungan</h2>
                 <p class="mt-1 text-xs text-bank-gray">{{ $from->translatedFormat('d M Y') }} – {{ $to->translatedFormat('d M Y') }}</p>
             </div>
-            <form method="GET" action="{{ route('admin.reports.export') }}" class="inline-block" data-export-form="true">
+            <form method="GET" action="{{ route($reportRoute.'.export') }}" class="inline-block" data-export-form="true">
                 <input type="hidden" name="from" value="{{ $from->format('Y-m-d') }}">
                 <input type="hidden" name="to" value="{{ $to->format('Y-m-d') }}">
                 <x-attachment
@@ -104,7 +107,7 @@
                     badge="XLSX"
                     title="Laporan Kunjungan.xlsx"
                     :subtitle="$from->format('d/m/Y') . ' - ' . $to->format('d/m/Y')"
-                    button-text="Unduh Excel"
+                    :button-text="auth()->user()->isAdmin() ? 'Ekspor Lengkap' : 'Unduh Rekap Excel'"
                     button-class="bg-emerald-600 text-white hover:bg-emerald-700"
                 />
             </form>

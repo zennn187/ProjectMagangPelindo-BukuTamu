@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\BlacklistController;
 use App\Http\Controllers\Admin\DataManagementController;
+use App\Http\Controllers\Admin\DepartmentController;
 use App\Http\Controllers\Admin\EmployeeController;
 use App\Http\Controllers\Admin\GateReportController;
 use App\Http\Controllers\Admin\ReportController;
@@ -48,19 +49,29 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
 });
 
-Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
-    Route::resource('employees', EmployeeController::class)->except(['show']);
-    Route::resource('blacklists', BlacklistController::class)->except(['show']);
-    Route::resource('users', UserController::class)->only(['index', 'create', 'store', 'edit', 'update', 'destroy']);
-
+Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/employees', [EmployeeController::class, 'index'])->name('employees.index');
+    Route::get('/blacklists', [BlacklistController::class, 'index'])->name('blacklists.index');
+    Route::get('/status-history', [VisitStatusHistoryController::class, 'index'])->name('status-history.index');
     Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
     Route::get('/reports/export', [ReportController::class, 'export'])->name('reports.export');
+    Route::get('/reports/gate', [ReportController::class, 'index'])->name('reports.gate.index');
+    Route::get('/reports/gate/export', [ReportController::class, 'export'])->name('reports.gate.export');
+});
+
+Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::resource('employees', EmployeeController::class)->except(['show', 'index']);
+    Route::post('departments/adopt', [DepartmentController::class, 'adopt'])->name('departments.adopt');
+    Route::patch('departments/{department}/status', [DepartmentController::class, 'setStatus'])->name('departments.status');
+    Route::resource('departments', DepartmentController::class)->only(['index', 'store', 'edit', 'update', 'destroy']);
+    Route::resource('blacklists', BlacklistController::class)->except(['show', 'index']);
+    Route::resource('users', UserController::class)->only(['index', 'create', 'store', 'edit', 'update', 'destroy']);
+
     Route::get('/data', [DataManagementController::class, 'index'])->name('data.index');
     Route::post('/data/retention', [DataManagementController::class, 'updateRetention'])->name('data.retention');
     Route::get('/data/backup', [DataManagementController::class, 'downloadBackup'])->name('data.backup');
     Route::post('/data/restore', [DataManagementController::class, 'restoreBackup'])->name('data.restore');
     Route::post('/data/delete-expired', [DataManagementController::class, 'deleteExpired'])->name('data.delete-expired');
-    Route::get('/status-history', [VisitStatusHistoryController::class, 'index'])->name('status-history.index');
 });
 
 Route::middleware('auth')->group(function () {

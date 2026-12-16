@@ -54,7 +54,7 @@ Tidak ada setup React atau Shadcn UI yang teridentifikasi. Pertahankan Laravel B
 | `api/index.php`, `vercel.json` | Bootstrap dan routing/cache/security header Vercel |
 | `reports/` | Dokumen progress magang, PDF/DOCX dan backup lokal. Perlakukan sebagai aset pengguna; jangan menimpa/menghapus |
 
-Dokumen proyek yang menjadi bukti checkpoint: [`README.md`](README.md), [`AUDIT-REPORT.md`](AUDIT-REPORT.md), [`PERFORMANCE-REPORT.md`](PERFORMANCE-REPORT.md), [`QUALITY-REPORT.md`](QUALITY-REPORT.md), [`TEST-REPORT.md`](TEST-REPORT.md), [`FINAL-OPTIMIZATION-REPORT.md`](FINAL-OPTIMIZATION-REPORT.md), laporan PHASE 5A/5B, dan dokumen FINAL PHASE 2/2.1 yang ditautkan pada bagian 11 dan 14.
+Dokumen proyek yang menjadi bukti checkpoint: [`README.md`](README.md), [`AUDIT-REPORT.md`](AUDIT-REPORT.md), `PERFORMANCE-REPORT.md`, [`QUALITY-REPORT.md`](QUALITY-REPORT.md), [`TEST-REPORT.md`](TEST-REPORT.md), [`FINAL-OPTIMIZATION-REPORT.md`](FINAL-OPTIMIZATION-REPORT.md), laporan PHASE 5A/5B, dan dokumen FINAL PHASE 2/2.1 yang ditautkan pada bagian 11 dan 14.
 
 ## 5. Feature Inventory
 
@@ -164,6 +164,8 @@ Aturan historis yang tetap ditemukan dalam `tailwind.config.js`/CSS dan harus di
 
 ## 11. Complete Development History
 
+**Checkpoint 16 Desember 2026 — VERIFIED (filesystem):** Diagram Bab IV, laporan PERFORMANCE, dan dokumen FINAL-PHASE dipindahkan ke arsip lokal di luar repositori. Catatan historis di bawah tetap menjadi konteks checkpoint.
+
 Dokumen lama dan laporan fase merupakan sumber rinci. Berikut ledger yang direkonsiliasi pada 27 November 2026:
 
 | Tahap | Cakupan/progres yang terdokumentasi | Validasi dan batas |
@@ -186,7 +188,7 @@ Dokumen lama dan laporan fase merupakan sumber rinci. Berikut ledger yang direko
 | Laporan magang | Dokumen DOCX/PDF dan revisi cover tersimpan di `reports/progress/` | File lokal ditemukan; isi/format tiap halaman tidak diaudit dalam rekonsiliasi ini |
 | Perubahan lokal password | Validasi minimum 8 karakter, pesan Bahasa Indonesia, perubahan label form dan tests ditambahkan di working tree | **VERIFIED diff**, belum masuk commit dan belum divalidasi ulang. Jangan menandainya sebagai fase yang sudah selesai |
 
-Laporan terkait: [`AUDIT-REPORT.md`](AUDIT-REPORT.md), [`PERFORMANCE-REPORT.md`](PERFORMANCE-REPORT.md), [`QUALITY-REPORT.md`](QUALITY-REPORT.md), [`TEST-REPORT.md`](TEST-REPORT.md), [`FINAL-OPTIMIZATION-REPORT.md`](FINAL-OPTIMIZATION-REPORT.md), [`PERFORMANCE-PHASE-5A-REPORT.md`](PERFORMANCE-PHASE-5A-REPORT.md), [`PERFORMANCE-PHASE-5A-VALIDATION-REPORT.md`](PERFORMANCE-PHASE-5A-VALIDATION-REPORT.md), [`PERFORMANCE-PHASE-5A-FIX-REPORT.md`](PERFORMANCE-PHASE-5A-FIX-REPORT.md), [`PHASE-5A-REPORT-TEST-FIX-REPORT.md`](PHASE-5A-REPORT-TEST-FIX-REPORT.md), [`PHASE-5B-INVESTIGATION-REPORT.md`](PHASE-5B-INVESTIGATION-REPORT.md), dan laporan [`PHASE 5B.1–5B.5`](PERFORMANCE-PHASE-5B.1-REPORT.md) (tautan berikut: [5B.2](PERFORMANCE-PHASE-5B.2-REPORT.md), [5B.3](PERFORMANCE-PHASE-5B.3-REPORT.md), [5B.4](PERFORMANCE-PHASE-5B.4-REPORT.md), [5B.5](PERFORMANCE-PHASE-5B.5-REPORT.md)). Pengujian lanjutan: [`FINAL-PHASE-2-KIOSK-GATE-TEST-REPORT.md`](FINAL-PHASE-2-KIOSK-GATE-TEST-REPORT.md), [`FINAL-PHASE-2.1-MANUAL-TESTING-GUIDE.md`](FINAL-PHASE-2.1-MANUAL-TESTING-GUIDE.md).
+Laporan terkait: [`AUDIT-REPORT.md`](AUDIT-REPORT.md), `PERFORMANCE-REPORT.md`, [`QUALITY-REPORT.md`](QUALITY-REPORT.md), [`TEST-REPORT.md`](TEST-REPORT.md), [`FINAL-OPTIMIZATION-REPORT.md`](FINAL-OPTIMIZATION-REPORT.md), `PERFORMANCE-PHASE-5A-REPORT.md`, `PERFORMANCE-PHASE-5A-VALIDATION-REPORT.md`, `PERFORMANCE-PHASE-5A-FIX-REPORT.md`, [`PHASE-5A-REPORT-TEST-FIX-REPORT.md`](PHASE-5A-REPORT-TEST-FIX-REPORT.md), [`PHASE-5B-INVESTIGATION-REPORT.md`](PHASE-5B-INVESTIGATION-REPORT.md), dan laporan `PHASE 5B.1–5B.5` (tautan berikut: 5B.2, 5B.3, 5B.4, 5B.5). Pengujian lanjutan: `FINAL-PHASE-2-KIOSK-GATE-TEST-REPORT.md`, `FINAL-PHASE-2.1-MANUAL-TESTING-GUIDE.md`.
 
 ## 12. Technical Decision Log
 

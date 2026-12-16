@@ -116,6 +116,11 @@ class Visit extends Model
         return \App\Support\PhoneHelper::waLink($this->visitor_phone, $message);
     }
 
+    public function scopeForOperator($query, User $user)
+    {
+        return $query->when($user->visitSource(), fn ($visits, $source) => $visits->where('source', $source));
+    }
+
     public function scopeDashboardOrder($query)
     {
         return $query->orderByRaw(

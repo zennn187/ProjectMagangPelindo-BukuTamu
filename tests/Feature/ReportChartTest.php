@@ -105,7 +105,7 @@ class ReportChartTest extends TestCase
             ->assertSee(route('visits.photo', $photoVisit, false), false);
 
         Excel::fake();
-        $filename = 'laporan-kunjungan-2026-11-18-sampai-2026-11-24-20261124-120000.xlsx';
+        $filename = 'laporan-buku-tamu-2026-11-18-sampai-2026-11-24-20261124-120000.xlsx';
 
         $this->get(route('admin.reports.export', ['period' => 'week']))
             ->assertOk();
